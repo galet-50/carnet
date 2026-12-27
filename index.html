@@ -130,7 +130,7 @@ let spots=get('spots',[
 {id:'b',name:"L'Espiguette",lat:43.49,lon:4.13,sea:190},
 {id:'c',name:'La Torche',lat:47.84,lon:-4.35,sea:250},
 {id:'d',name:'Wissant',lat:50.89,lon:1.66,sea:320}]),ex=!get('spots',null);
-let models=get('models',false),P=get('prefs',{min:13,max:32,kg:75,len:2,quiver:'7, 9, 12'}),D={},day=0,open=null,demo=false,at=null;
+let models=get('models',false),P=get('prefs',{min:15,max:30,gust:42,v:2,kg:75,len:2,quiver:'7, 9, 12'}),D={},day=0,open=null,demo=false,at=null;
 // Prévision affichée : AROME, puis ARPEGE, puis GFS (CHAIN premiers modèles). Les suivants servent seulement à mesurer l'accord.
 // d (et dx) : taille de maille en degrés ; y0 : latitude de départ de la grille ; gap : demi-largeur examinée, en mailles ; tol : part de terre tolérée ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
 const MOD=[
@@ -148,7 +148,10 @@ const landOff=sea=>DIR.map((_,i)=>i).filter(i=>off({sea},i*22.5)<=110);
 // Avant, chaque spot avait ses limites de vent : on reprend celles du premier spot réglé
 if(P.gust==null){const o=spots.find(s=>s.r?.gust!=null)?.r;P={...P,min:o?.min??P.min,max:o?.max??P.max,gust:o?.gust??Math.round(P.max*1.3)};put('prefs',P)}
 const rule=s=>({when:'jour',tmin:null,tmax:null,dirs:landOff(s.sea),...s.r,min:P.min,max:P.max,gust:P.gust});
-const windOk=(r,v)=>v[0]>=r.min&&v[0]<=r.max&&(v[1]??0)<=r.gust&&r.dirs.includes(Math.round(v[2]/22.5)%16);
+// Passage unique aux limites 15–30 nœuds sur les appareils déjà réglés ; modifiables ensuite dans Réglages
+if(P.v!==2){P={...P,min:15,max:30,gust:Math.max(P.gust,30),v:2};put('prefs',P)}
+// Comparaison sur les valeurs arrondies, celles qui sont affichées
+const windOk=(r,v)=>Math.round(v[0])>=r.min&&Math.round(v[0])<=r.max&&Math.round(v[1]??0)<=r.gust&&r.dirs.includes(Math.round(v[2]/22.5)%16);
 const tideOk=(r,t)=>(r.tmin==null&&r.tmax==null)||(t!=null&&t>=(r.tmin??-99)&&t<=(r.tmax??99));
 const today=f=>localNow(f).toISOString().slice(0,10);
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -226,7 +229,7 @@ function judge(s,q){ // meilleur créneau du jour q pour le spot s
   if(go)why=`Session ${+best[0].t.slice(11,13)} h – ${+best.at(-1).t.slice(11,13)+1} h`;
   else if(!L.length)why='Plus de créneau ce jour';else if(best.length)why='Créneau trop court';
   else{ // la raison affichée est le critère qui bloque le plus d'heures
-    const C=[['Pas assez de vent',x=>x.w<r.min],['Trop de vent',x=>x.w>r.max],['Trop de rafales',x=>(x.g??0)>r.gust],['Mauvaise direction',x=>!r.dirs.includes(Math.round(x.d/22.5)%16)],[L.every(x=>x.tide==null)?"Hauteur d'eau inconnue":"Hauteur d'eau hors limites",x=>!tideOk(r,x.tide)]].map(([n,t])=>[n,L.filter(t).length]);why=C.reduce((a,b)=>b[1]>a[1]?b:a)[0]}
+    const C=[['Pas assez de vent',x=>Math.round(x.w)<r.min],['Trop de vent',x=>Math.round(x.w)>r.max],['Trop de rafales',x=>Math.round(x.g??0)>r.gust],['Mauvaise direction',x=>!r.dirs.includes(Math.round(x.d/22.5)%16)],[L.every(x=>x.tide==null)?"Hauteur d'eau inconnue":"Hauteur d'eau hors limites",x=>!tideOk(r,x.tide)]].map(([n,t])=>[n,L.filter(t).length]);why=C.reduce((a,b)=>b[1]>a[1]?b:a)[0]}
   const seen=MOD.map((_,k)=>{const y=base.map(x=>x.m[k]).filter(Boolean);if(y.length<base.length*.7)return null;const n=y.filter(z=>windOk(r,z)).length;return go?n>=y.length*.6:n<P.len}).filter(x=>x!=null);
   const wet=v.map(x=>x.rain).filter(x=>x!=null),rain=wet.length?wet.reduce((a,b)=>a+b,0):null;
   return{go,seen,rain,fit:new Set(v.filter(x=>hour(x)&&r.dirs.includes(Math.round(x.d/22.5)%16)&&tideOk(r,x.tide)).map(x=>x.t)),dark:new Set(v.filter(x=>!sun(x)).map(x=>x.t)),oks:new Set(go?v.filter(ok).map(x=>x.t):[]),best,v,w,g:gs.length?avg(gs):null,d,why,n:go?best.length:0}}
@@ -356,7 +359,7 @@ $('good').onclick=()=>{good=!good;put('good',good);draw()};
 $('modT').onclick=()=>{models=!models;put('models',models);showTable()};
 $('add').onclick=openMap;
 $('set').onclick=()=>{$('pMin').value=P.min;$('pMax').value=P.max;$('pGust').value=P.gust;$('pKg').value=P.kg;$('pLen').value=P.len;$('pQuiver').value=P.quiver;$('pErr').textContent='';$('dSet').showModal()};
-$('fSet').onsubmit=e=>{e.preventDefault();const n={min:+$('pMin').value,max:+$('pMax').value,gust:+$('pGust').value,kg:+$('pKg').value,len:+$('pLen').value,quiver:$('pQuiver').value};if(n.max<=n.min){$('pErr').textContent='Le vent maxi doit dépasser le vent mini.';return}if(n.gust<n.min){$('pErr').textContent='Les rafales maxi doivent dépasser le vent mini.';return}P=n;put('prefs',P);$('dSet').close();draw()};
+$('fSet').onsubmit=e=>{e.preventDefault();const n={v:2,min:+$('pMin').value,max:+$('pMax').value,gust:+$('pGust').value,kg:+$('pKg').value,len:+$('pLen').value,quiver:$('pQuiver').value};if(n.max<=n.min){$('pErr').textContent='Le vent maxi doit dépasser le vent mini.';return}if(n.gust<n.min){$('pErr').textContent='Les rafales maxi doivent dépasser le vent mini.';return}P=n;put('prefs',P);$('dSet').close();draw()};
 $('fSpot').onsubmit=e=>{e.preventDefault();const s=spots.find(x=>x.id===open);{const v=i=>$(i).value===''?null:+$(i).value,r={when:$('eWhen').value,tmin:v('eTmin'),tmax:v('eTmax'),dirs:[...picked]};
   const err=r.tmin!=null&&r.tmax!=null&&r.tmax<=r.tmin?"La hauteur d'eau maxi doit dépasser la mini.":!r.dirs.length?'Choisis au moins une direction de vent.':'';if(err){$('eErr').textContent=err;return}s.r=r}
   s.name=$('eName').value.trim()||s.name;const moved=s.sea!==+$('eSea').value;s.sea=+$('eSea').value;ex=false;put('spots',spots);$('dSpot').close();draw();if(moved)load()};
