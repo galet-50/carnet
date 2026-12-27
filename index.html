@@ -70,6 +70,8 @@ dialog::backdrop{background:#04171ecc}
 .pad{padding:18px 16px}
 .coast{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center}
 .coast svg{width:130px}.coast p{margin:4px 0;color:var(--soft)}
+#sSun{margin:0 16px 16px}#sSun dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;margin:0;padding:10px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}#sSun dl div{display:flex;flex-direction:column;justify-content:space-between}#sSun dt{font-size:13px;line-height:1.2;color:var(--soft)}#sSun dd{margin:3px 0 0;font:700 20px/1.2 "Barlow Condensed",sans-serif;white-space:nowrap}
+#sSun summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}#sSun .hint{margin:14px 0 6px}#sSun table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}#sSun th{font-weight:600;font-size:13px;color:var(--soft);text-align:start;vertical-align:bottom;line-height:1.2}#sSun td,#sSun th{padding:6px 4px 6px 0;border-bottom:1px solid var(--line)}#sSun td{white-space:nowrap}
 .tbl{display:grid;grid-template-columns:72px minmax(0,1fr);font-size:14px;font-variant-numeric:tabular-nums}
 .tbl .lab{padding-left:16px;color:var(--soft)}.tbl .lab div,.col>*{height:34px;display:flex;align-items:center}
 .tbl .d,.lab .d{height:30px!important}
@@ -108,7 +110,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
 <div id="seg" role="group" aria-label="Vue du spot"><button type="button" class="ghost" data-m="sat">Satellite</button><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></div>
 <div id="duo" data-m="sat"><figure id="fSat"><figcaption>Satellite</figcaption><div id="view" role="img"></div><p class="hint" hidden></p></figure><figure id="fSea"><figcaption id="swap" role="group" aria-label="Carte du fond"><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></figcaption><div id="seabed" role="img"></div><p class="hint" hidden></p></figure></div><div id="seaKey" class="hint"></div>
-<p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
+<div id="sSun" hidden></div><p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
 <div class="pad"><h3 id="sForm" style="font-size:24px;margin-bottom:12px">Régler ce spot</h3><form id="fSpot">
 <p class="hint">Le spot passe au vert quand ces conditions et tes limites de vent sont réunies assez longtemps. Une heure avec plus de 0,2 mm de pluie n'est jamais au vert. Les limites de vent sont communes à tous les spots, dans « Réglages ».</p>
 <label>Nom<input id="eName" maxlength="60" required></label>
@@ -136,7 +138,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 22 h 12</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 22 h 17</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -402,12 +404,26 @@ function tideSay(s,q){const r=rule(s),T=D[s.id].h,a=T.findIndex(x=>x.t.startsWit
   for(let i=0;i<B.length-1;i++)if(tideOk(r,at((B[i].h+B[i+1].h)/2))){const l=ok.at(-1);if(l&&l[1]===B[i])l[1]=B[i+1];else ok.push([B[i],B[i+1]])}
   const what=r.tmin!=null&&r.tmax!=null?`entre ${n1(r.tmin)} et ${n1(r.tmax)} m`:r.tmin!=null?`au-dessus de ${n1(r.tmin)} m`:`en dessous de ${n1(r.tmax)} m`;
   return`<b>Eau ${what} :</b> ${ok.length?ok.map(([x,y])=>`${x.at}\u00a0–\u00a0${y.at}`.replace(/ h/g,'\u00a0h').replace(/h /g,'h\u00a0')).join(', '):'jamais ce jour-là'}`}
+// Heures du soleil un jour donné, à l'heure du spot (calcul NOAA, précis à une minute près environ) : [premières lueurs, lever, coucher, dernières lueurs].
+// Lever et coucher : bord du soleil sur l'horizon (-0,833°). Lueurs : aube et crépuscule civils, soleil 6° sous l'horizon. null si le soleil n'atteint pas cette hauteur.
+function sunAt(s,f,q){const R=Math.PI/180,day=Date.parse(q+'T12:00Z')-f.off*1000,
+    pos=ms=>{const T=(ms/864e5+2440587.5-2451545)/36525,L=(280.46646+T*36000.76983)%360,M=(357.52911+T*35999.05029)*R,e=.016708634-T*4.2037e-5,
+      C=(1.914602-T*.004817)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M),O=(125.04-1934.136*T)*R,l=(L+C-.00569-.00478*Math.sin(O))*R,o=(23.439291-.0130042*T+.00256*Math.cos(O))*R,y=Math.tan(o/2)**2,L2=2*L*R;
+      return{dec:Math.asin(Math.sin(o)*Math.sin(l)),eq:4/R*(y*Math.sin(L2)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(L2)-.5*y*y*Math.sin(2*L2)-1.25*e*e*Math.sin(2*M))}},
+    find=(h,k)=>{let t=day;for(let i=0;i<4;i++){const p=pos(t),c=(Math.sin(h*R)-Math.sin(s.lat*R)*Math.sin(p.dec))/(Math.cos(s.lat*R)*Math.cos(p.dec));if(Math.abs(c)>1)return null;
+      const noon=Date.parse(q+'T12:00Z')-(s.lon*4+p.eq)*6e4;t=noon+k*Math.acos(c)/R*4*6e4}
+      const d=new Date(Math.round((t+f.off*1000)/6e4)*6e4);return`${d.getUTCHours()} h ${String(d.getUTCMinutes()).padStart(2,'0')}`};
+  return[find(-6,-1),find(-.833,-1),find(-.833,1),find(-6,1)]}
+const SUN=['Premières lueurs','Lever','Coucher','Dernières lueurs'];
+const sunSay=(s,f,ds,q)=>`<p class="hint">Soleil, ${new Date(q+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><dl>${sunAt(s,f,q).map((h,i)=>`<div><dt>${i===1||i===2?SUN[i]+' du soleil':SUN[i]}</dt><dd>${h??'–'}</dd></div>`).join('')}</dl><details${sunOpen?' open':''}><summary>Heures des 7 jours</summary><table><thead><tr><th>Jour</th>${SUN.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${ds.map(d=>`<tr><td>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}</td>${sunAt(s,f,d).map(h=>`<td>${h??'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+let sunOpen=false;
 function detail(id,form){
   const s=spots.find(x=>x.id===id),f=D[id]||{h:[]};if(!s)return;open=id;const ds=dates(),j=judge(s,ds[day]);
   $('sName').textContent=s.name;$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
   $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
   const cal=calOf(s);$('sSrc').innerHTML=cal?`Vent corrigé d'après trois mois de mesures ${cal.com?'sur 30 stations côtières françaises, selon l\'angle entre le vent et la mer':`à la station ${esc(cal.n)}${cal.west?', un peu renforcé par vent d\'ouest':''}`}. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
+  $('sSun').hidden=!j;$('sSun').innerHTML=j?sunSay(s,f,ds,q):'';if(j)$('sSun').querySelector('details').ontoggle=e=>sunOpen=e.target.open;
   $('sTide').innerHTML=j?tideSay(s,q):'';$('sTide').hidden=!$('sTide').innerHTML;
   const r=rule(s),td=T.filter(x=>x.t.startsWith(q)).map(x=>x.tide);$('eName').value=s.name;$('eWhen').value=r.when;$('eTmin').value=r.tmin??'';$('eTmax').value=r.tmax??'';$('eErr').textContent='';drawDirs(r.dirs);
   const P=port(s);$('eTide').textContent=(P.p?`Même référence que maree.info : hauteur au-dessus du zéro des cartes marines, à ${P.p.n} (${Math.max(1,Math.round(P.km))} km).${P.km>15?' Les heures et les hauteurs peuvent différer un peu à ton spot.':''} `:!self.PORTS?"Le calcul de la marée ne s'est pas chargé. Recharge la page. ":"Pas de marégraphe français à moins de 70 km : estimation d'un modèle, par rapport au niveau moyen de la mer. Ces hauteurs sont donc plus basses que celles des annuaires, et peuvent être négatives. ")+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
