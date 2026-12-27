@@ -37,10 +37,10 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 .hist .n{fill:light-dark(#0a273021,#00000059)}.hist .o{fill:light-dark(#8e9ea3,#5f7a83)}.hist .y{fill:var(--ok)}.hist .p{fill:light-dark(#1668c4,#5aa5f5)}
 .dirs{position:relative;height:17px;margin:0 3px;width:calc(100% - 6px);opacity:.65}.dirs svg{position:absolute;top:3px;width:10px;height:10px;transform:translateX(-50%);display:none}.dirs .a{display:block}
 @container(min-width:90px){.dirs .a{display:none}.dirs .b{display:block}}@container(min-width:200px){.dirs svg{display:block;width:9px}}
-#seg{display:none;margin:0 16px 8px;gap:8px}#seg button{flex:1}#seg [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
-#duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px 8px}#duo figure{margin:0}#duo figcaption{font-weight:600;margin-bottom:4px}#duo figure>div{height:clamp(200px,32vh,320px);background:var(--calm);z-index:0;font:inherit;border-radius:8px}#duo .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
-@media(max-width:640px){#seg{display:flex}#duo{grid-template-columns:minmax(0,1fr);margin-inline:0}#duo figcaption{display:none}#duo figure>div{border-radius:0}#duo figure>p{margin:0 16px}#duo[data-m=sat] #fSea,#duo[data-m=sat] ~ #seaKey,#duo[data-m=sea] #fSat{display:none}}
-#seaKey{margin:0 16px 16px}
+#seg{display:none;margin:0 16px 8px;gap:8px}#seg button{flex:1;padding-inline:6px}#seg [aria-pressed=true],#swap [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+#duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px 8px}#duo figure{margin:0}#duo figcaption{font-weight:600;margin-bottom:6px;min-height:44px;display:flex;align-items:center;gap:8px}#duo #swap button{flex:1}#duo figure>div{height:clamp(200px,32vh,320px);background:var(--calm);z-index:0;font:inherit;border-radius:8px}#duo .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
+@media(max-width:640px){#seg{display:flex}#duo{grid-template-columns:minmax(0,1fr);margin-inline:0}#duo figcaption{display:none}#duo figure>div{border-radius:0}#duo figure>p{margin:0 16px}#duo[data-m=sat] #fSea,#duo[data-m=sat] ~ #seaKey,#duo:not([data-m=sat]) #fSat{display:none}}
+#seaKey{margin:0 16px 16px}.depth{display:flex;color:var(--dark);font-size:13px;font-weight:600;border-radius:6px;overflow:hidden;margin-bottom:6px}.depth span{flex:1;padding:4px 2px;text-align:center}
 .sp header div{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.ob{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;line-height:1.25}.ob:empty{display:none}.ob b{font:700 21px/1.2 "Barlow Condensed",sans-serif}.ob i{font-style:normal;color:var(--gust)}.ob svg{width:16px;height:16px}.ob small{font-size:13px;color:var(--soft)}
 .sta{display:grid!important;place-items:center;align-content:center;width:38px!important;height:38px!important;margin:-19px 0 0 -19px!important;background:var(--sea);color:#fff;border:2px solid #fff;border-radius:9px;font:700 16px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 5px #0008}.sta svg{width:14px;height:14px}
 #lay{position:absolute;z-index:2;left:10px;top:66px;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #0a273055}#lay button{background:var(--bg);border-radius:0;padding:0 11px;font-weight:600}#lay [aria-pressed=true]{background:var(--sea);color:#fff}
@@ -101,8 +101,8 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
-<div id="seg" role="group" aria-label="Vue du spot"><button type="button" class="ghost" data-m="sat">Satellite</button><button type="button" class="ghost" data-m="sea">Carte marine</button></div>
-<div id="duo" data-m="sat"><figure id="fSat"><figcaption>Satellite</figcaption><div id="view" role="img"></div><p class="hint" hidden></p></figure><figure id="fSea"><figcaption>Carte marine</figcaption><div id="seabed" role="img"></div><p class="hint" hidden></p></figure></div><div id="seaKey" class="hint"></div>
+<div id="seg" role="group" aria-label="Vue du spot"><button type="button" class="ghost" data-m="sat">Satellite</button><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></div>
+<div id="duo" data-m="sat"><figure id="fSat"><figcaption>Satellite</figcaption><div id="view" role="img"></div><p class="hint" hidden></p></figure><figure id="fSea"><figcaption id="swap" role="group" aria-label="Carte du fond"><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></figcaption><div id="seabed" role="img"></div><p class="hint" hidden></p></figure></div><div id="seaKey" class="hint"></div>
 <p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
 <div class="pad"><h3 id="sForm" style="font-size:24px;margin-bottom:12px">Régler ce spot</h3><form id="fSpot">
 <p class="hint">Le spot passe au vert quand ces conditions et tes limites de vent sont réunies assez longtemps. Une heure avec plus de 0,2 mm de pluie n'est jamais au vert. Les limites de vent sont communes à tous les spots, dans « Réglages ».</p>
@@ -393,25 +393,34 @@ const world=()=>L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-20
 const satTiles=()=>L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:18,attribution:'© <a href="https://geoservices.ign.fr/">IGN</a>'});
 // Carte littorale IGN et Shom (SCAN Littoral) : sondes, isobathes et estran, hauteurs rapportées au zéro des cartes marines
 const chart=()=>L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.COASTALMAPS&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:18,maxNativeZoom:L.Browser.retina?15:16,detectRetina:true,attribution:'© <a href="https://cartes.gouv.fr/">IGN</a> © <a href="https://www.shom.fr/">Shom</a>'});
+// Relevés laser Litto3D du Shom (accès libre, licence ouverte) : [couche, ouest, sud, est, nord, palette Manche-Atlantique]. Le plus récent en dernier, donc au-dessus.
+const LIDAR=[['LITTO3D_LR_2009_PYR_3857_WMTS',2.9,42.42,4.53,43.76],['L3D_MAR_LR_2011_PYR_3857_WMTS',3.02,42.42,4.46,43.56],['L3D_MAR_LR_2014_2015_WMTS_3857',2.96,42.51,4.45,43.58],['LITTO3D_PACA_2015_PYR_3857_WMTS',4.35,42.97,7.54,43.86],['L3D_LIDAR_CORSE_2017_2018_PYR_3857_WMTS',8.51,41.29,9.66,43.05],
+['L3D_MAR_PNMI_2012_PYR_3857_WMTS',-5.05,48.14,-4.26,48.57,1],['LITTO3D_FINISTR_2014_PYR_3857_WMTS',-5.31,47.58,-3.07,48.78,1],['L3D_MAR_MORBIHAN_2015_PYR_3857_WMTS',-3,47.51,-2.69,47.66,1],['L3D_MAR_NHDF_2016_2018_PYR_3857_WMTS',-1.98,48.57,2.96,51.17,1],['LITTO3D_BZH_2018_2021_PYR_3857_WMTS',-3.87,47.24,-1.37,49.01,1],['LITTO3D_NAQ_2020_2022_PYR_PNG_3857_WMTS',-1.8,43.29,-.83,46.34,1],
+['LITTO3D_GUAD_2016_PYR_3857_WMTS',-61.83,15.79,-60.98,16.53],['LITTO3D_MART_2016_PYR_3857_WMTS',-61.23,14.37,-60.75,14.9],['LITTO3D_STBARTHELEMY_2019_PYR_3857_WMTS',-62.97,17.84,-62.76,17.99],['LITTO3D_STMARTIN_2019_PYR_3857_WMTS',-63.19,17.97,-62.9,18.18],['LITTO3D_REUNION_2016_PYR_3857_WMTS',55.2,-21.4,55.84,-20.85],['LITTO3D_MAYOT_2012_PYR_3857_WMTS',44.92,-13.08,45.31,-12.51],['LITTO3D_SPM_2023_PYR_PNG_3857_WMTS',-56.54,46.72,-56.1,47.16]];
+const shomTiles=l=>L.tileLayer(`https://services.data.shom.fr/INSPIRE/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${l}&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=3857&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:18,maxNativeZoom:l.includes('REUNION')?16:17,attribution:'© <a href="https://diffusion.shom.fr/">Shom</a> Litto3D'});
 const coarse=()=>L.tileLayer('https://tiles.emodnet-bathymetry.eu/latest/mean_multicolour/web_mercator/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:12,attribution:'© <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a>'});
-// Vues de la fiche (satellite et carte marine) : zoom par boutons ou pincement, sans déplacement au doigt pour ne pas bloquer le défilement
-const views={};
-function base(id,s,zoom){const m=views[id]??=(()=>{const v=L.map(id,{dragging:matchMedia('(pointer:fine)').matches,scrollWheelZoom:false,touchZoom:'center',minZoom:9,maxZoom:18});v.attributionControl.setPrefix('');return v})();
-  m.eachLayer(l=>m.removeLayer(l));m.invalidateSize();m.setView([s.lat,s.lon],zoom,{animate:false});L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',weight:3,fillColor:'#ff5a45',fillOpacity:1,interactive:false}).addTo(m);return m}
+// Vues de la fiche (satellite et carte marine) : déplacement au doigt, zoom par boutons ou pincement. Elles prennent moins du tiers de l'écran : la fiche défile en touchant au-dessus ou au-dessous
+const views={},cam=m=>({c:m.getCenter(),z:m.getZoom()});
+// at : cadrage à reprendre d'une autre vue ; sinon le spot au centre, décalé de quelques pixels vers la mer. home retient ce cadrage de départ.
+function base(id,s,zoom,at,shift=0){const m=views[id]??=(()=>{const v=L.map(id,{scrollWheelZoom:false,minZoom:9,maxZoom:18});v.attributionControl.setPrefix('');return v})();
+  m.eachLayer(l=>m.removeLayer(l));m.invalidateSize();if(at)m.setView(at.c,at.z,{animate:false});else{const a=s.sea*Math.PI/180;m.setView([s.lat,s.lon],zoom,{animate:false});if(shift)m.panBy([shift*Math.sin(a),-shift*Math.cos(a)],{animate:false})}m.home=at?null:cam(m);L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',weight:3,fillColor:'#ff5a45',fillOpacity:1,interactive:false}).addTo(m);return m}
 // Ajoute des couches ; rend vrai si au moins une image est arrivée
 const lay=(m,ls)=>Promise.all(ls.map(l=>new Promise(ok=>{let n=0;l.on('tileload',()=>n++).on('load',()=>ok(n>0)).on('remove',()=>ok(null)).addTo(m)}))).then(r=>r.includes(null)?null:r.includes(true));
-async function showView(s){
-  const wide=matchMedia('(min-width:641px)').matches,m=$('duo').dataset.m,miss=(id,t)=>{$(id).hidden=!!t;const p=$(id).nextElementSibling;p.textContent=t;p.hidden=!t};
-  document.querySelectorAll('#seg [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  $('view').setAttribute('aria-label','Vue satellite de '+s.name);$('seabed').setAttribute('aria-label','Carte marine de '+s.name);miss('view','');miss('seabed','');$('seaKey').innerHTML='';
+// at : cadrage gardé quand on bascule d'une carte à l'autre ; swap : seule la carte du fond change
+async function showView(s,at,swap){
+  const wide=matchMedia('(min-width:641px)').matches,L3=LIDAR.filter(l=>s.lon>=l[1]&&s.lat>=l[2]&&s.lon<=l[3]&&s.lat<=l[4]);let m=$('duo').dataset.m;if((m==='las'&&!L3.length)||(wide&&m==='sat'))m='sea';if(!wide&&m!==$('duo').dataset.m)$('duo').dataset.m=m;const miss=(id,t)=>{$(id).hidden=!!t;const p=$(id).nextElementSibling;p.textContent=t;p.hidden=!t};
+  document.querySelectorAll('#seg [data-m],#swap [data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);b.hidden=b.dataset.m==='las'&&!L3.length});
+  $('view').setAttribute('aria-label','Vue satellite de '+s.name);$('seabed').setAttribute('aria-label',(m==='las'?'Relevé laser du fond à ':'Carte marine de ')+s.name);if(!swap)miss('view','');miss('seabed','');$('seaKey').innerHTML='';
   try{await Promise.all([lib('lib/leaflet.css'),lib('lib/leaflet.js')])}catch{if(open===s.id){miss('view','La vue satellite ne se charge pas. Vérifie ta connexion.');miss('seabed','La carte marine ne se charge pas. Vérifie ta connexion.')}return}
   if(open!==s.id||!$('dSpot').open)return;
-  if(wide||m==='sat')lay(base('view',s,15),[satTiles()]).then(async ok=>{if(ok!==false||open!==s.id)return;ok=await lay(base('view',s,13),[world()]);if(ok===false&&open===s.id)miss('view','La vue satellite ne se charge pas. Vérifie ta connexion.')}); // hors de France : images mondiales, moins fines
-  if(!wide&&m!=='sea')return;
-  let v=base('seabed',s,14);const a=s.sea*Math.PI/180;v.panBy([45*Math.sin(a),-45*Math.cos(a)],{animate:false}); // un peu plus de mer que de terre
+  if(!swap&&(wide||m==='sat'))lay(base('view',s,15,at),[satTiles()]).then(async ok=>{if(ok!==false||open!==s.id)return;ok=await lay(base('view',s,13,at),[world()]);if(ok===false&&open===s.id)miss('view','La vue satellite ne se charge pas. Vérifie ta connexion.')}); // hors de France : images mondiales, moins fines
+  if(m==='sat')return;
+  let v=base('seabed',s,14,at,45); // un peu plus de mer que de terre
+  if(m==='las'){satTiles().addTo(v);const ok=await lay(v,L3.map(l=>shomTiles(l[0])));if(ok===null||open!==s.id)return;
+    if(ok)$('seaKey').innerHTML=(L3.at(-1)[5]?`<div class="depth" aria-label="Hauteur du fond">${[['0 m','#9a9a9a'],['-5 m','#00f5f5'],['-10 m','#00e8e8'],['-15 m','#0a8cff'],['-25 m','#0000e0;color:#fff']].map(([t,c])=>`<span style="background:${c}">${t}</span>`).join('')}</div>`:'')+`Relevé laser du Shom, avec un point tous les 1 à 5 m : les zones rugueuses sont surtout des rochers. Hauteur du fond par rapport au zéro des altitudes français (IGN), proche du niveau moyen de la mer.${port(s).p?.ign?` Ce zéro correspond à ${n1(port(s).p.ign)} m d'eau sur maree.info à ${port(s).p.n}.`:''} Le sable a pu bouger depuis ce relevé de ${L3.at(-1)[0].match(/20\d\d/g).join(' à ')}. Ne sert pas à la navigation.`;else miss('seabed','Le relevé laser ne se charge pas ou ne couvre pas ce spot.');return}
   const fr=await lay(v,[chart()]);if(fr===null||open!==s.id)return;
   if(fr){$('seaKey').textContent=`Carte marine du Shom et de l'IGN, avec le même zéro que maree.info. En vert : ce qui découvre à marée basse. Petit chiffre en bas : les décimètres. Chiffre simple : profondeur sous le zéro, à ajouter à la hauteur de marée pour avoir l'eau sur place. Chiffre souligné : hauteur du fond au-dessus du zéro, à retirer de la hauteur de marée. Le sable a pu bouger depuis. Ne sert pas à la navigation.`;return}
-  v=base('seabed',s,12);
+  v=base('seabed',s,12,at);
   const ok=await lay(v,[coarse()]);if(ok===null||open!==s.id)return;
   if(ok)$('seaKey').textContent="Carte européenne EMODnet, avec un point tous les 115 m environ : elle montre le large, pas le détail près de la plage. Rouge : peu profond ; jaune : plus profond. Ne sert pas à la navigation.";else miss('seabed','Pas de carte du fond marin ici pour le moment : elle demande une connexion et couvre surtout les mers d\'Europe.')}
 let adding=false,map=null,pins,pin=null,tiles;
@@ -451,7 +460,9 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
 $('good').onclick=()=>{good=!good;put('good',good);draw()};
-$('seg').onclick=e=>{const b=e.target.closest('[data-m]'),s=spots.find(x=>x.id===open);if(!b||!s)return;$('duo').dataset.m=b.dataset.m;showView(s)};
+$('seg').onclick=$('swap').onclick=e=>{const b=e.target.closest('[data-m]'),s=spots.find(x=>x.id===open),d=$('duo').dataset;if(!b||!s||b.getAttribute('aria-pressed')==='true')return;
+  // Même cadrage d'une carte du fond à l'autre ; depuis ou vers le satellite, seulement si la vue a été déplacée ou zoomée
+  const swap=b.dataset.m!=='sat'&&(d.m!=='sat'||matchMedia('(min-width:641px)').matches),v=views[swap||d.m!=='sat'?'seabed':'view'],h=v?.home,at=v&&(swap||!h||h.z!==v.getZoom()||h.c.distanceTo(v.getCenter())>5)?cam(v):null;d.m=b.dataset.m;showView(s,at,swap)};
 $('modT').onclick=()=>{models=!models;put('models',models);showTable()};
 $('add').onclick=openMap;
 $('set').onclick=()=>{$('pMin').value=P.min;$('pMax').value=P.max;$('pGust').value=P.gust;$('pKg').value=P.kg;$('pLen').value=P.len;$('pQuiver').value=P.quiver;$('pMf').value=get('mfkey','');$('pErr').textContent='';$('dSet').showModal()};
