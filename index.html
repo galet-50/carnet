@@ -136,7 +136,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 15 h 46</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 21 h 51</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -187,10 +187,11 @@ const meanDir=h=>{let x=0,y=0;for(const e of h){x+=Math.cos(e.d*Math.PI/180);y+=
 
 // Pluie : Open-Meteo donne le cumul de l'heure écoulée, norm() le décale donc d'une heure pour couvrir l'heure qui commence.
 // h : heures avec m = [vent, rafale, direction] ou null par modèle. Chaque modèle cède la place au suivant en fondu sur ses 6 dernières heures.
-function chain(h){
+// Avec cal, les modèles disponibles sont moyennés selon leurs poids, avec le même fondu.
+function chain(h,cal){
   const end=MOD.slice(0,CHAIN).map((_,k)=>h.findLastIndex(x=>x.m[k]));
   return h.map((x,i)=>{let left=1,W=0,w=0,G=0,g=0,X=0,Y=0,top=0,src=null;
-    for(let k=0;k<CHAIN;k++){const v=x.m[k];if(!v)continue;const more=end.some((e,n)=>n>k&&e>end[k]),p=left*(more?Math.min(1,(end[k]-i+1)/7):1);left-=p;
+    for(let k=0;k<CHAIN;k++){const v=x.m[k];if(!v)continue;const more=end.some((e,n)=>n>k&&e>end[k]),q=more?Math.min(1,(end[k]-i+1)/7):1,p=cal?cal.w[k]*q:left*q;left-=p;
       W+=p;w+=p*v[0];if(v[1]!=null){G+=p;g+=p*v[1]}X+=p*Math.cos(v[2]*Math.PI/180);Y+=p*Math.sin(v[2]*Math.PI/180);if(p>top){top=p;src=k}}
     return W?{...x,w:w/W,g:G?g/G:null,d:(Math.atan2(Y,X)*180/Math.PI+360)%360,src}:{...x,w:null,g:null,d:0,src}})}
 const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
@@ -198,7 +199,7 @@ const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
 // À défaut (détroit, baie), on resserre la marge, puis on prend la maille qui contient le moins de terre.
 const PT={};
 function seaPoints(s){
-  const key=[s.lat,s.lon,s.sea].join();if(PT[key])return PT[key];
+  const key=[s.lat,s.lon,s.sea].join();if(PT[key])return PT[key];const cal=calOf(s);if(cal)return PT[key]=cal.pts.map(p=>({...p,km:km(s.lat,s.lon,p.lat,p.lon)}));
   const [a,b,c,d]=COAST.box,near=s.lon>a+1&&s.lon<c-1&&s.lat>b+1&&s.lat<d-1,cs=Math.cos(s.lat*Math.PI/180);
   const polys=near?COAST.near.filter(r=>{let x0=999,x1=-999,y0=999,y1=-999;for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);y0=Math.min(y0,r[i+1]);y1=Math.max(y1,r[i+1])}return x1>s.lon-2.5&&x0<s.lon+2.5&&y1>s.lat-1.5&&y0<s.lat+1.5}):[];
   const land=(la,lo,half)=>{let n=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(polys.some(r=>inside(r,lo+i/3*half,la+j/3*half)))n++;return n};
@@ -210,13 +211,26 @@ function seaPoints(s){
     C.sort((x,y)=>x.km-y.km);
     if(!near)return C.find(x=>x.km>=M.d*111.2*1.3)||C.at(-1);
     return C.find(x=>land(x.lat,x.lon,M.d*M.gap)<=49*M.tol)||C.find(x=>!land(x.lat,x.lon,M.d/2))||C.map(x=>({...x,n:land(x.lat,x.lon,M.d/2)})).sort((x,y)=>x.n-y.n||x.km-y.km)[0]||{lat:s.lat,lon:s.lon,km:0}})}
+// Correction calée sur les mesures de Cherbourg-Homet (25/09 au 27/12/2026, environ 2 000 heures ; méthode et scripts : comparatif-homet).
+// Pour les spots à moins de km de lat/lon : mailles fixes pts, poids w par modèle, et par modèle [vent, rafales] = 10 coefficients selon la direction du vent.
+// west : part ajoutée par vent d'ouest, où Collignon reçoit un peu plus de vent que le Homet ; nulle au nord, à l'est et au sud.
+const CAL=[{n:'Cherbourg-Homet',lat:49.6545,lon:-1.566,km:3,west:.1,w:[3,2,1],
+  pts:[{lat:49.65,lon:-1.625},{lat:49.7,lon:-1.6},{lat:49.7299,lon:-1.5234}],
+  c:[[[1.556,0.524,-0.461,0.015,-0.093,1.198,-0.039,0.173,0.005,0.052],[1.337,-0.041,-0.405,-0.03,-0.449,1.008,0.031,0.092,-0.008,0.04]],
+     [[1.047,-0.064,0.319,0.854,-0.488,0.838,0.153,0.062,0.072,0.089],[0.672,-0.16,0.47,1.543,-1.14,0.96,0.109,0.025,0,0.101]],
+     [[1.28,-0.858,-0.108,0.634,0.008,0.865,0.208,0.062,0.117,0.081],[2.541,-0.512,0.816,1.583,-0.469,1.028,0.303,0.021,0.048,0.088]]]}];
+const calOf=s=>CAL.find(c=>km(s.lat,s.lon,c.lat,c.lon)<=c.km);
+function calib(c,k,v){
+  if(!v)return v;const a=v[2]*Math.PI/180,H=[1,Math.cos(a),Math.sin(a),Math.cos(2*a),Math.sin(2*a)],up=1+c.west*Math.max(0,-Math.sin(a))**2;
+  const f=(b,x)=>Math.max(0,H.reduce((t,h,i)=>t+h*(b[i]+b[i+5]*x),0))*up,w=f(c.c[k][0],v[0]);
+  return[w,v[1]==null?null:Math.max(w,f(c.c[k][1],v[1])),v[2]]}
 // Réponses Open-Meteo -> tableau d'heures. R[k] : modèle k au large ; L[k] : même modèle sur la maille du spot, utilisée par vent de terre. Heures GMT.
 function norm(s,w,m,R,L,pts){
-  const H=w.hourly,o=w.utc_offset_seconds,M={};m?.hourly?.time.forEach((t,i)=>M[t]={wave:m.hourly.wave_height?.[i],per:m.hourly.wave_period?.[i],tide:m.hourly.sea_level_height_msl?.[i],sst:m.hourly.sea_surface_temperature?.[i]});
+  const H=w.hourly,o=w.utc_offset_seconds,cal=calOf(s),M={};m?.hourly?.time.forEach((t,i)=>M[t]={wave:m.hourly.wave_height?.[i],per:m.hourly.wave_period?.[i],tide:m.hourly.sea_level_height_msl?.[i],sst:m.hourly.sea_surface_temperature?.[i]});
   const at=R.map(r=>new Map((r?.time||[]).map((t,i)=>[t,i])));
   return{off:o,pts,sun:Object.fromEntries(w.daily.time.map((t,i)=>[t,[w.daily.sunrise[i],w.daily.sunset[i]]])),
   h:chain(H.time.map((t,i)=>{const g=new Date(Date.parse(t+'Z')-o*1000).toISOString().slice(0,16);
-    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}))}}
+    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);if(cal&&k<CHAIN)return calib(cal,k,sea);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}),cal)}}
 // Appel au service météo, avec un second essai si la connexion ou le service flanche. L'erreur garde sa cause (why) pour l'expliquer.
 async function api(host,path,q){for(let k=0;;k++){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);let bad;
   try{const r=await fetch(`https://${host}/v1/${path}?`+new URLSearchParams(q),{signal:c.signal});if(r.ok)return await r.json();
@@ -226,7 +240,7 @@ async function api(host,path,q){for(let k=0;;k++){const c=new AbortController(),
   if(!bad.again||k)throw bad;await new Promise(r=>setTimeout(r,1500))}}
 const WHY={'hors ligne':'ton appareil est hors connexion',lent:'le service météo met trop de temps à répondre',injoignable:'le service météo est injoignable depuis ta connexion',minute:'trop de demandes en une minute, réessaie dans une minute',heure:"trop de demandes en une heure depuis ta connexion, réessaie dans une heure",jour:"le nombre de demandes gratuites par jour est dépassé pour ta connexion, réessaie demain ou passe du wifi à la 4G"};
 let run=0;
-const spotKey=s=>[s.lat,s.lon,s.sea].join();
+const spotKey=s=>[s.lat,s.lon,s.sea,...calOf(s)?['homet1']:[]].join();
 // Ne demande que les spots sans prévision récente (moins de 20 min), sauf si force. Un spot sans prévision reste vide : jamais de vent inventé.
 async function load(force){
   const old=get('cache2',null),me=++run;for(const s of spots){const c=D[s.id]||old?.D?.[s.id];if(c&&(!c.key||c.key===spotKey(s)))D[s.id]={...c,at:c.at??old?.at??0};else delete D[s.id]}
@@ -355,7 +369,7 @@ function detail(id,form){
   $('sName').textContent=s.name;$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
   $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
-  $('sSrc').innerHTML=(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
+  const cal=calOf(s);$('sSrc').innerHTML=cal?`Vent corrigé d'après trois mois de mesures à la station ${cal.n}, un peu renforcé par vent d'ouest. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
   $('sTide').innerHTML=j?tideSay(s,q):'';$('sTide').hidden=!$('sTide').innerHTML;
   const r=rule(s),td=T.filter(x=>x.t.startsWith(q)).map(x=>x.tide);$('eName').value=s.name;$('eWhen').value=r.when;$('eTmin').value=r.tmin??'';$('eTmax').value=r.tmax??'';$('eErr').textContent='';drawDirs(r.dirs);
   const P=port(s);$('eTide').textContent=(P.p?`Même référence que maree.info : hauteur au-dessus du zéro des cartes marines, à ${P.p.n} (${Math.max(1,Math.round(P.km))} km).${P.km>15?' Les heures et les hauteurs peuvent différer un peu à ton spot.':''} `:!self.PORTS?"Le calcul de la marée ne s'est pas chargé. Recharge la page. ":"Pas de marégraphe français à moins de 70 km : estimation d'un modèle, par rapport au niveau moyen de la mer. Ces hauteurs sont donc plus basses que celles des annuaires, et peuvent être négatives. ")+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
