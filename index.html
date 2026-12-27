@@ -41,7 +41,11 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 #duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px 8px}#duo figure{margin:0}#duo figcaption{font-weight:600;margin-bottom:6px;min-height:44px;display:flex;align-items:center;gap:8px}#duo #swap button{flex:1}#duo figure>div{height:clamp(200px,32vh,320px);background:var(--calm);z-index:0;font:inherit;border-radius:8px}#duo .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
 @media(max-width:640px){#seg{display:flex}#duo{grid-template-columns:minmax(0,1fr);margin-inline:0}#duo figcaption{display:none}#duo figure>div{border-radius:0}#duo figure>p{margin:0 16px}#duo[data-m=sat] #fSea,#duo[data-m=sat] ~ #seaKey,#duo:not([data-m=sat]) #fSat{display:none}}
 #seaKey{margin:0 16px 16px}.depth{display:flex;color:var(--dark);font-size:13px;font-weight:600;border-radius:6px;overflow:hidden;margin-bottom:6px}.depth span{flex:1;padding:4px 2px;text-align:center}
-.sp header div{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.ob{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;line-height:1.25}.ob:empty{display:none}.ob b{font:700 21px/1.2 "Barlow Condensed",sans-serif}.ob i{font-style:normal;color:var(--gust)}.ob svg{width:16px;height:16px}.ob small{font-size:13px;color:var(--soft)}
+.sp header div{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.ob{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;line-height:1.25}.ob:empty{display:none}.ob b{font:700 21px/1.2 "Barlow Condensed",sans-serif}.ob i{font-style:normal;color:var(--gust)}.ob svg{width:16px;height:16px}.ob small{font-size:13px;color:var(--soft)}.ob button{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;padding:0;text-align:start;line-height:1.25}.ob button small{text-decoration:underline;text-underline-offset:3px}
+#pMf{-webkit-text-security:disc}#pMfSay.bad{color:var(--gust);font-weight:600}#pMfSay.good{color:var(--ink);font-weight:600}
+#tNow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#tNow b{font:700 44px/1 "Barlow Condensed",sans-serif}#tNow i{font-style:normal;color:var(--gust)}#tNow svg{width:30px;height:30px}#tNow small{flex-basis:100%;font-size:15px;color:var(--soft)}
+#tPlot svg.pl{display:block;width:100%;height:auto;margin:14px 0 4px}#tPlot .g{stroke:var(--line)}#tPlot text{fill:var(--soft);font:500 13px Barlow,sans-serif}#tPlot polyline{fill:none;stroke:var(--gust);stroke-width:2;stroke-linejoin:round}#tPlot .gp{fill:var(--gust)}
+#tTab table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}#tTab th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}#tTab td,#tTab th{padding:7px 4px;border-bottom:1px solid var(--line)}#tTab td svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}#tTab td b{display:inline-block;min-width:36px;text-align:center;border-radius:4px;padding:1px 6px;color:var(--dark)}#tTab td b.inv{color:#fff}
 .sta{display:grid!important;place-items:center;align-content:center;width:38px!important;height:38px!important;margin:-19px 0 0 -19px!important;background:var(--sea);color:#fff;border:2px solid #fff;border-radius:9px;font:700 16px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 5px #0008}.sta svg{width:14px;height:14px}
 #lay{position:absolute;z-index:2;left:10px;top:66px;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #0a273055}#lay button{background:var(--bg);border-radius:0;padding:0 11px;font-weight:600}#lay [aria-pressed=true]{background:var(--sea);color:#fff}
 #plus{position:absolute;z-index:2;right:10px;top:120px;background:var(--coral);color:var(--dark);padding:0 14px;box-shadow:0 2px 8px #0a273055;font-weight:600}#plus[aria-pressed=true]{background:var(--sea);color:#fff}
@@ -121,13 +125,17 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div id="sheet"><p id="tip"></p>
 <form id="fAdd" hidden><div class="two"><label>Nom du spot<input id="nName" maxlength="60" required></label><label>Mer vers<select id="nSea"></select></label></div><div class="acts"><button class="main">Ajouter ce spot</button><button type="button" class="ghost" id="nNo">Annuler</button></div></form></div></div></dialog>
 
+<dialog id="dSta" aria-labelledby="tName"><div class="bar"><h2 id="tName"></h2><button data-close>Fermer</button></div>
+<div class="pad"><div id="tNow"></div><p id="tSum" style="margin:10px 0 0"></p><div id="tPlot"></div><p class="hint" id="tSay" role="status"></p><div id="tTab"></div></div></dialog>
+
 <dialog id="dSet" aria-labelledby="pT"><div class="bar"><h2 id="pT">Réglages</h2><button data-close>Fermer</button></div><div class="pad"><form id="fSet">
 <div class="two"><label>Vent établi mini (nœuds)<input id="pMin" type="number" min="5" max="30" required></label><label>Vent établi maxi (nœuds)<input id="pMax" type="number" min="10" max="60" required></label></div>
 <div class="two"><label>Rafales maxi (nœuds)<input id="pGust" type="number" min="5" max="100" required></label><label>Session mini (heures)<input id="pLen" type="number" min="1" max="8" required></label></div>
 <label>Ton poids (kg)<input id="pKg" type="number" min="30" max="150" required></label>
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
-<label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="Colle ta clé ici"><span class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, abonnement « Données d'Observation ». Elle reste sur cet appareil.</span></label>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button></form></div></dialog>
+<label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
+<p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 15 h 30</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -366,29 +374,79 @@ async function loadStations(){ // liste Météo-France (fichier du site), puis b
   if(Date.now()-owAt>5*6e4)try{const r=await fetch(OWM);if(r.ok){const d=(await r.json()).data;ST=ST.filter(s=>s.mf);
     for(const x of d){const l=x.location||{},m=x.measurements||{};if(l.latitude==null||l.longitude==null)continue;const id='o'+x.id;ST.push({id,name:x.meta?.name||'Balise '+x.id,lat:l.latitude,lon:l.longitude});
       OB[id]={w:num(m.wind_speed_avg)==null?null:m.wind_speed_avg/1.852,g:num(m.wind_speed_max)==null?null:m.wind_speed_max/1.852,d:num(m.wind_heading),t:Date.parse(m.date)||0}}owAt=Date.now()}}catch{}}
-const pending={};
-function readMf(id){ // dernier relevé d'une station Météo-France ; au plus 80 demandes par minute (limite du service : 100)
-  const o=OB[id],key=get('mfkey','');if(!key||mfBad||(o&&Date.now()-o.at<5*6e4))return Promise.resolve(o);
-  return pending[id]??=(async()=>{const now=Date.now();hitsMf=hitsMf.filter(t=>now-t<6e4);if(hitsMf.length>=80)return o;hitsMf.push(now);
-    try{const r=await fetch(`${MF}?id_station=${id}&format=json`,{headers:{apikey:key}});if(r.status===401||r.status===403){mfBad=r.status===401?'refus':'abonnement';return o}if(!r.ok)return o;
-      let a=await r.json();a=(Array.isArray(a)?a:[a]).filter(x=>x?.validity_time).sort((x,y)=>x.validity_time<y.validity_time?1:-1)[0];
-      const w=num(a?.ff),g=num(a?.raf10)??num(a?.fxi10),d=num(a?.dd);return OB[id]={w:w==null?null:w*1.94384,g:g==null?null:g*1.94384,d:d||null,t:Date.parse(a?.validity_time)||0,at:Date.now()}}catch{return o}finally{delete pending[id]}})()}
+// Demande un relevé à Météo-France, le dernier ou celui d'une heure précise (un seul par demande). Au plus 80 demandes par minute (limite du service : 100).
+const slot=()=>{const now=Date.now();hitsMf=hitsMf.filter(t=>now-t<6e4);return hitsMf.length<80&&!!hitsMf.push(now)};
+async function askMf(id,date,key=get('mfkey','')){const r=await fetch(`${MF}?id_station=${id}${date?'&date='+date:''}&format=json`,{headers:{apikey:key}});if(!r.ok){ // une clé abîmée donne 401, ou 500 avec un code 9009xx
+    const c=+(await r.json().catch(()=>({}))).code||0;throw Object.assign(Error(r.status),{code:c===900908?403:c>=900900&&c<900910?401:r.status})}
+  let a=await r.json();a=(Array.isArray(a)?a:[a]).filter(x=>x?.validity_time).sort((x,y)=>x.validity_time<y.validity_time?1:-1)[0];
+  const kt=v=>{v=num(v);return v==null?null:v*1.94384};return{w:kt(a?.ff),g:kt(a?.raf10)??kt(a?.fxi10),d:num(a?.dd)||null,t:Date.parse(a?.validity_time)||0}}
+const pending={};let mfSoft='';
+function readMf(id){ // dernier relevé d'une station Météo-France
+  const o=OB[id];if(!get('mfkey','')||mfBad||(o&&Date.now()-o.at<5*6e4))return Promise.resolve(o);
+  return pending[id]??=(async()=>{if(!slot())return o;
+    try{const n=await askMf(id);mfSoft='';remember(id,n);return OB[id]={...n,at:Date.now()}}
+    catch(e){if(e.code===401||e.code===403)mfBad=e.code===401?'refus':'abonnement';else if(e.code!==404)mfSoft=e.code?`Météo-France répond par une erreur (${e.code}).`:'Météo-France est injoignable depuis ta connexion.';return o}finally{delete pending[id]}})()}
+// Clé collée : on retire les espaces, retours à la ligne, guillemets et caractères invisibles
+const cleanKey=k=>k.normalize('NFKC').replace(/^\W*(apikey|bearer)\b\s*:?/i,'').replace(/[^\w.~+/=-]/g,'');
+{const k=get('mfkey','');if(k&&cleanKey(k)!==k)put('mfkey',cleanKey(k))} // répare une clé déjà enregistrée
+// Une clé du portail a trois parties séparées par des points, dont la deuxième se décode : sinon elle a été coupée
+function keyShape(k){const p=k.split('.');if(!k.startsWith('eyJ'))return k.length<20?'court':'';if(p.length<3||p[2].length<300)return'court';try{const x=JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/')));if(x.exp&&x.exp*1000<Date.now())return'fin'}catch{return'court'}return''}
+async function testKey(k){const n=` (${k.length.toLocaleString('fr-FR')} caractères)`,bad=t=>({ok:false,t:t+n}),f=keyShape(k);await loadStations();
+  const near=spots.flatMap(s=>around(s).filter(c=>c.x.mf).slice(0,1)).sort((a,b)=>a.km-b.km)[0]?.x||{id:'50129001',name:'Cherbourg-Homet'};
+  try{hitsMf.push(Date.now());const o=await askMf(near.id,'',k);return{ok:true,t:`Clé acceptée${n}. ${o.w==null?`${near.name} n'a pas de vent mesuré en ce moment.`:`${near.name} : ${r0(o.w)} nœuds à ${hm(o.t)}.`}`}}
+  catch(e){if(e.code===401||e.code===403)return f==='court'?bad('Clé incomplète : elle a été coupée pendant la copie. Recopie-la en entier'):f==='fin'?bad('Clé expirée : crée-en une nouvelle sur le portail'):e.code===403?bad("Clé reconnue, mais sans accès aux relevés : abonne-toi à « Données d'Observation » sur le portail, puis crée une nouvelle clé"):bad('Clé refusée par Météo-France. Compare ce nombre avec celui affiché sur un appareil où elle marche');
+    return{soft:true,ok:false,t:e.code===429?'Météo-France reçoit trop de demandes avec cette clé : réessaie dans une minute.':e.code===404?`Clé acceptée${n}, mais pas de relevé en ce moment à ${near.name}.`:e.code?`Clé enregistrée, mais Météo-France répond par une erreur (${e.code}). Réessaie plus tard.`:navigator.onLine?"Clé enregistrée, mais Météo-France est injoignable depuis cet appareil. Essaie en passant du wifi à la 4G, ou coupe un bloqueur de publicité ou un VPN s'il y en a un.":'Clé enregistrée, mais cet appareil est hors connexion.'}}}
+// Relevés des 4 dernières heures, gardés sur l'appareil pour ne pas les redemander : {station: {instant: [vent, rafales, direction]}}
+const SPAN=4*36e5,STEP=36e4;let HI=get('hist',{}),sid=null,hiRun=0,hiBusy='';
+const prune=()=>{const min=Date.now()-SPAN-STEP;for(const id in HI){for(const t in HI[id])if(+t<min)delete HI[id][t];if(!Object.keys(HI[id]).length)delete HI[id]}};
+function remember(id,o){if(o.t&&o.w!=null)(HI[id]??={})[o.t]=[o.w,o.g,o.d].map(v=>v==null?null:Math.round(v*10)/10)}
+async function history(x){const me=++hiRun,on=()=>me===hiRun&&sid===x.id&&$('dSta').open;hiBusy='';prune();if(on())showStation(x);
+  if(!x.mf){hiBusy='Chargement des relevés…';showStation(x);let bad='';try{const r=await fetch(`https://api.openwindmap.org/v1/archive/${x.id.slice(1)}?start=${new Date(Date.now()-SPAN).toISOString().slice(0,19)}Z&stop=${new Date().toISOString().slice(0,19)}Z`);if(!r.ok)throw 0;
+      const j=await r.json(),c=n=>j.legend.indexOf(n),kt=v=>num(v)==null?null:v/1.852;for(const v of j.data)remember(x.id,{t:Date.parse(v[c('time')]),w:kt(v[c('wind_speed_avg')]),g:kt(v[c('wind_speed_max')]),d:num(v[c('wind_heading')])})}catch{bad='Les relevés précédents ne se chargent pas : OpenWindMap est injoignable.'}
+    if(on()){hiBusy=bad;showStation(x)}return}
+  if(!get('mfkey','')||mfBad)return;
+  const last=Math.floor(Date.now()/STEP)*STEP,todo=[];for(let t=last;t>last-SPAN;t-=STEP)if(!HI[x.id]?.[t]&&!none[x.id+t])todo.push(t);
+  const all=todo.length;let done=0,err='';const say=()=>{if(on()){hiBusy=`Chargement des relevés : ${done} sur ${all}…`;showStation(x)}};if(!all)return;say();
+  await Promise.all([...Array(6)].map(async()=>{while(todo.length&&!err&&on()){
+    if(!slot()){await new Promise(r=>setTimeout(r,2000));continue}
+    const t=todo.shift();try{const o=await askMf(x.id,new Date(t).toISOString().slice(0,19)+'Z');remember(x.id,o);if(o.t!==t||o.w==null)if(Date.now()-t>18e5)none[x.id+t]=1}
+    catch(e){if(e.code===404){if(Date.now()-t>18e5)none[x.id+t]=1}else if(e.code===429){todo.push(t);hitsMf=Array(80).fill(Date.now()-3e4)}else if(e.code===401||e.code===403)err=MFSAY[mfBad=e.code===401?'refus':'abonnement'];else err=e.code?`Météo-France répond par une erreur (${e.code}) : relevés incomplets.`:'Météo-France est injoignable : relevés incomplets.'}
+    done++;if(done%5===0)say()}}));
+  put('hist',HI);if(on()){hiBusy=err;showStation(x)}}
+const none={}; // instants sans relevé à cette station
+function station(id){const x=ST.find(s=>s.id===id);if(!x)return;sid=id;if(!$('dSta').open)$('dSta').showModal();$('dSta').scrollTop=0;history(x)}
+function showStation(x){
+  const now=Date.now(),R=Object.entries(HI[x.id]||{}).map(([t,v])=>({t:+t,w:v[0],g:v[1],d:v[2]})).filter(o=>o.t>=now-SPAN-6e4).sort((a,b)=>a.t-b.t),o=R.at(-1),near=spots.map(s=>({s,km:km(s.lat,s.lon,x.lat,x.lon)})).sort((a,b)=>a.km-b.km)[0];
+  $('tName').textContent=x.name;const by=`${x.mf?'Météo-France':'OpenWindMap'}${near?`, à ${Math.max(1,Math.round(near.km))} km de ${esc(near.s.name)}`:''}`;
+  $('tNow').innerHTML=recent(o)?`<b>${r0(o.w)}${o.g==null?'':`<i> / ${r0(o.g)}</i>`} nds</b>${o.d==null?'':`${arrow(o.d)}<span>de ${dir(o.d)}</span>`}<small>Vent moyen${o.g==null?'':', puis rafales'}, relevé de ${hm(o.t)}. ${by}</small>`:`<small>${hiBusy&&!R.length?'':'Pas de relevé depuis 30 minutes. '}${by}</small>`;
+  const G=R.filter(o=>o.g!=null),top=G.length?G.reduce((a,b)=>b.g>a.g?b:a):null;
+  $('tSum').textContent=R.length>1?`Sur ${hm(R[0].t)} – ${hm(o.t)} : vent moyen ${r0(avg(R.map(o=>o.w)))} nœuds${top?`, plus forte rafale ${r0(top.g)} nœuds à ${hm(top.t)}`:''}.`:'';
+  $('tSay').textContent=hiBusy||(x.mf&&!get('mfkey','')?'Ajoute ta clé Météo-France dans « Réglages » pour voir les relevés de cette station.':x.mf&&mfBad?MFSAY[mfBad]:R.length?`Barres : vent moyen. Ligne rouge : rafales. Un relevé toutes les ${x.mf?6:4} minutes environ ; un trou signale un relevé manquant.`:'Aucun relevé de vent ces 4 dernières heures.');
+  if(!R.length){$('tPlot').innerHTML=$('tTab').innerHTML='';return}
+  // Graphique : le temps va de gauche (il y a 4 h) à droite (maintenant)
+  const W=Math.max(300,Math.min(860,$('tPlot').clientWidth||328)),H=210,L=26,B=170,T=12,max=Math.max(20,Math.ceil(Math.max(...R.map(o=>Math.max(o.w,o.g??0)))/10)*10),X=t=>L+(t-(now-SPAN))/SPAN*(W-L-6),Y=v=>B-v/max*(B-T),
+    gaps=R.slice(1).map((o,i)=>o.t-R[i].t).sort((a,b)=>a-b),st=Math.min(STEP,Math.max(12e4,gaps[gaps.length>>1]||STEP)),bw=Math.max(2,(W-L-6)*st/SPAN-1.5),seg=[];
+  for(const o of R){if(o.g==null)continue;const l=seg.at(-1);if(l&&o.t-l.at(-1).t<st*2.6)l.push(o);else seg.push([o])}
+  let ar='',la=0;for(const o of R)if(o.d!=null&&o.t-la>=SPAN/Math.floor(W/34)){la=o.t;ar+=`<g transform="translate(${(X(o.t)-7).toFixed(1)} 174) scale(.58)"><path transform="rotate(${Math.round(o.d+180)} 12 12)" d="M12 1 20 21 12 16 4 21Z" fill="currentColor"/></g>`}
+  let ti='';for(let t=Math.ceil((now-SPAN)/36e5)*36e5;t<=now;t+=36e5)ti+=`<text x="${Math.min(W-16,Math.max(L+10,X(t))).toFixed(1)}" y="206" text-anchor="middle">${new Date(t).getHours()} h</text>`;
+  $('tPlot').innerHTML=`<svg class="pl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vent et rafales mesurés sur 4 heures, en nœuds"><g>${[...Array(max/10+1)].map((_,i)=>`<line class="g" x1="${L}" x2="${W-4}" y1="${Y(i*10)}" y2="${Y(i*10)}"/><text x="${L-6}" y="${Y(i*10)+4}" text-anchor="end">${i*10}</text>`).join('')}</g>${R.map(o=>`<rect x="${(X(o.t)-bw/2).toFixed(1)}" y="${Y(o.w).toFixed(1)}" width="${bw.toFixed(1)}" height="${(B-Y(o.w)).toFixed(1)}" fill="${sc(o.w)[1]}"/>`).join('')}${seg.map(l=>l.length>1?`<polyline points="${l.map(o=>X(o.t).toFixed(1)+','+Y(o.g).toFixed(1)).join(' ')}"/>`:`<circle class="gp" cx="${X(l[0].t).toFixed(1)}" cy="${Y(l[0].g).toFixed(1)}" r="2"/>`).join('')}${ar}${ti}</svg>`;
+  const cell=v=>v==null?'–':`<b class="${sc(v)[2]?'inv':''}" style="background:${sc(v)[1]}">${r0(v)}</b>`;
+  $('tTab').innerHTML=`<table><thead><tr><th>Heure</th><th>Vent</th><th>Rafales</th><th>Direction</th></tr></thead><tbody>${[...R].reverse().map(o=>`<tr><td>${hm(o.t)}</td><td>${cell(o.w)}</td><td>${cell(o.g)}</td><td>${o.d==null?'–':arrow(o.d)+dir(o.d)}</td></tr>`).join('')}</tbody></table>`}
 // Stations proches de chaque spot : la première qui a un relevé récent sert sur l'accueil, les trois plus proches sont sur la carte
 const around=s=>ST.map(x=>({x,km:km(s.lat,s.lon,x.lat,x.lon)})).filter(c=>c.km<=FAR).sort((a,b)=>a.km-b.km);
 async function measure(){if(!spots.length)return;await loadStations();const key=get('mfkey',''),list=[...spots];
   await Promise.all(list.map(async s=>{const C=around(s),near=C.slice(0,3);await Promise.all(near.map(c=>c.x.mf&&readMf(c.x.id)));let hit=null;
     for(const c of C.slice(0,8)){const o=c.x.mf?await readMf(c.x.id):OB[c.x.id];if(recent(o)){hit={...c,o};break}}NEAR[s.id]=hit||{none:true}}));
-  document.querySelectorAll('[data-ob]').forEach(e=>e.innerHTML=chip(e.dataset.ob));$('mfNo').hidden=!mfBad;if(mfBad)$('mfNo').textContent=MFSAY[mfBad];drawStations()}
-const MFSAY={refus:'Ta clé Météo-France est refusée. Elle a peut-être expiré ou été mal copiée : recolle-la dans « Réglages ».',abonnement:"Ta clé Météo-France n'a pas accès aux relevés : abonne-toi à « Données d'Observation » sur le portail, puis crée une nouvelle clé."};
-const chip=id=>{const n=NEAR[id];if(!n)return'';if(n.none||!recent(n.o))return`<small>Pas de vent mesuré récent à moins de ${FAR} km${get('mfkey','')?'':' (clé Météo-France absente)'}</small>`;const o=n.o;
-  return`<b>${r0(o.w)}${o.g==null?'':`<i> / ${r0(o.g)}</i>`} nds</b>${o.d==null?'':arrow(o.d)}<small>mesuré à ${hm(o.t)}, ${esc(n.x.name)}, ${Math.max(1,Math.round(n.km))} km</small>`};
+  document.querySelectorAll('[data-ob]').forEach(e=>e.innerHTML=chip(e.dataset.ob));const no=mfBad?MFSAY[mfBad]:mfSoft;$('mfNo').hidden=!no;$('mfNo').textContent=no;put('hist',HI);drawStations()}
+const MFSAY={refus:'Ta clé Météo-France est refusée sur cet appareil. Elle a sans doute été mal copiée : ouvre « Réglages » pour voir ce qui ne va pas.',abonnement:"Ta clé Météo-France n'a pas accès aux relevés : abonne-toi à « Données d'Observation » sur le portail, puis crée une nouvelle clé."};
+const chip=id=>{const n=NEAR[id];if(!n)return'';if(n.none||!recent(n.o))return`<small>Pas de vent mesuré récent à moins de ${FAR} km${get('mfkey','')?'':' (clé Météo-France absente)'}${mfBad?' : clé refusée':mfSoft?' : '+mfSoft[0].toLowerCase().replace('m','M')+mfSoft.slice(1):''}</small>`;const o=n.o;
+  return`<button type="button" data-st="${esc(n.x.id)}"><b>${r0(o.w)}${o.g==null?'':`<i> / ${r0(o.g)}</i>`} nds</b>${o.d==null?'':arrow(o.d)}<small>mesuré à ${hm(o.t)}, ${esc(n.x.name)}, ${Math.max(1,Math.round(n.km))} km</small></button>`};
 // Stations sur la carte : les trois plus proches de chaque spot, avec leur vent mesuré
 let sta=null,layer=get('layer','tout');
-const staTip=x=>{const o=OB[x.id];return`<b>${esc(x.name)}</b><br>${recent(o)?`${r0(o.w)} nœuds${o.g==null?'':`, rafales ${r0(o.g)}`}${o.d==null?'':`, de ${dir(o.d)}`}<br>Relevé de ${hm(o.t)}`:x.mf&&!get('mfkey','')?'Ajoute ta clé Météo-France dans « Réglages » pour voir son vent.':'Pas de relevé récent.'}<br><small>${x.mf?'Météo-France':'OpenWindMap'}</small>`};
 function drawStations(){if(!map)return;$('lay').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===layer));
   layer==='stations'?pins.remove():pins.addTo(map);sta??=L.layerGroup();sta.clearLayers();if(layer==='spots'){sta.remove();return}sta.addTo(map);
   for(const x of new Set(spots.flatMap(s=>around(s).slice(0,3).map(c=>c.x)))){const o=OB[x.id],on=recent(o);
-    L.marker([x.lat,x.lon],{title:`Station ${x.name}`,keyboard:true,icon:L.divIcon({className:'sta',html:`<span>${on?r0(o.w):'–'}</span>${on&&o.d!=null?arrow(o.d):''}`})}).bindPopup(()=>staTip(x)).addTo(sta)}}
+    L.marker([x.lat,x.lon],{title:`Station ${x.name}`,keyboard:true,icon:L.divIcon({className:'sta',html:`<span>${on?r0(o.w):'–'}</span>${on&&o.d!=null?arrow(o.d):''}`})}).on('click',()=>station(x.id)).addTo(sta)}}
 const world=()=>L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:18,maxNativeZoom:14,attribution:'<a href="https://cloudless.eox.at">EOxCloudless</a> par <a href="https://eox.at">EOX</a> (données Copernicus Sentinel 2025), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'});
 const satTiles=()=>L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:18,attribution:'© <a href="https://geoservices.ign.fr/">IGN</a>'});
 // Carte littorale IGN et Shom (SCAN Littoral) : sondes, isobathes et estran, hauteurs rapportées au zéro des cartes marines
@@ -458,15 +516,19 @@ $('fAdd').onsubmit=async e=>{e.preventDefault();if(!pin)return;if(ex){spots=[];e
 $('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';color:#fff':''}">${i?i===SC.length-1?`${SC[i-1][0]+1}+`:`${SC[i-1][0]+1}–${s[0]}`:`0–${s[0]}`}</span>`).join('');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)return station(b.dataset.st);if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
 $('good').onclick=()=>{good=!good;put('good',good);draw()};
 $('seg').onclick=$('swap').onclick=e=>{const b=e.target.closest('[data-m]'),s=spots.find(x=>x.id===open),d=$('duo').dataset;if(!b||!s||b.getAttribute('aria-pressed')==='true')return;
   // Même cadrage d'une carte du fond à l'autre ; depuis ou vers le satellite, seulement si la vue a été déplacée ou zoomée
   const swap=b.dataset.m!=='sat'&&(d.m!=='sat'||matchMedia('(min-width:641px)').matches),v=views[swap||d.m!=='sat'?'seabed':'view'],h=v?.home,at=v&&(swap||!h||h.z!==v.getZoom()||h.c.distanceTo(v.getCenter())>5)?cam(v):null;d.m=b.dataset.m;showView(s,at,swap)};
 $('modT').onclick=()=>{models=!models;put('models',models);showTable()};
 $('add').onclick=openMap;
-$('set').onclick=()=>{$('pMin').value=P.min;$('pMax').value=P.max;$('pGust').value=P.gust;$('pKg').value=P.kg;$('pLen').value=P.len;$('pQuiver').value=P.quiver;$('pMf').value=get('mfkey','');$('pErr').textContent='';$('dSet').showModal()};
-$('fSet').onsubmit=e=>{e.preventDefault();const n={v:2,min:+$('pMin').value,max:+$('pMax').value,gust:+$('pGust').value,kg:+$('pKg').value,len:+$('pLen').value,quiver:$('pQuiver').value};if(n.max<=n.min){$('pErr').textContent='Le vent maxi doit dépasser le vent mini.';return}if(n.gust<n.min){$('pErr').textContent='Les rafales maxi doivent dépasser le vent mini.';return}P=n;put('prefs',P);const k=$('pMf').value.trim();if(k!==get('mfkey','')){put('mfkey',k);mfBad='';for(const x of ST)if(x.mf)delete OB[x.id];NEAR={}}$('dSet').close();draw();measure()};
+$('set').onclick=()=>{$('pMin').value=P.min;$('pMax').value=P.max;$('pGust').value=P.gust;$('pKg').value=P.kg;$('pLen').value=P.len;$('pQuiver').value=P.quiver;$('pMf').value=get('mfkey','');sayKey(get('mfkey',''));$('pErr').textContent='';$('dSet').showModal()};
+$('fSet').onsubmit=async e=>{e.preventDefault();const n={v:2,min:+$('pMin').value,max:+$('pMax').value,gust:+$('pGust').value,kg:+$('pKg').value,len:+$('pLen').value,quiver:$('pQuiver').value};if(n.max<=n.min){$('pErr').textContent='Le vent maxi doit dépasser le vent mini.';return}if(n.gust<n.min){$('pErr').textContent='Les rafales maxi doivent dépasser le vent mini.';return}P=n;put('prefs',P);const k=cleanKey($('pMf').value),was=get('mfkey','');put('mfkey',k);draw();if(k!==was){mfBad='';mfSoft='';for(const x of ST)if(x.mf)delete OB[x.id];NEAR={}}
+  if(k){$('pMf').value=k;const ok=await sayKey(k);if(!ok)return measure()}else mfBad='';measure();if($('dSet').open)$('dSet').close()};
+// Vérifie la clé auprès de Météo-France et dit clairement si elle marche ; un nouvel essai lève un refus précédent
+let keyRun=0;async function sayKey(k){const p=$('pMfSay'),me=++keyRun;p.className='hint';if(!k){p.textContent='';return true}p.textContent='Vérification de la clé…';if(get('mfkey','')!==k){p.className='hint bad';p.textContent="Ce navigateur refuse d'enregistrer la clé (navigation privée ?).";return false}
+  const r=await testKey(k);if(me!==keyRun)return false;if(r.ok){mfBad='';mfSoft=''}p.textContent=r.t;p.className='hint '+(r.ok?'good':'bad');return r.ok}
 $('fSpot').onsubmit=e=>{e.preventDefault();const s=spots.find(x=>x.id===open);{const v=i=>$(i).value===''?null:+$(i).value,r={when:$('eWhen').value,tmin:v('eTmin'),tmax:v('eTmax'),dirs:[...picked]};
   const err=r.tmin!=null&&r.tmax!=null&&r.tmax<=r.tmin?"La hauteur d'eau maxi doit dépasser la mini.":!r.dirs.length?'Choisis au moins une direction de vent.':'';if(err){$('eErr').textContent=err;return}s.r=r}
   s.name=$('eName').value.trim()||s.name;const moved=s.sea!==+$('eSea').value;s.sea=+$('eSea').value;ex=false;put('spots',spots);$('dSpot').close();draw();if(moved)load()};
@@ -480,5 +542,7 @@ $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(b){const h=hits[b.
 document.addEventListener('visibilitychange',()=>{document.hidden?unwatch():(locate(),measure());if(!document.hidden&&(!at||Date.now()-at>12e5))load()});
 if('serviceWorker'in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();locate();measure();setInterval(()=>document.hidden||measure(),36e4);
+// Page de station ouverte : relevés suivants chaque minute
+setInterval(()=>{if(document.hidden||!$('dSta').open)return;const x=ST.find(s=>s.id===sid);if(x)history(x)},6e4);
 }
 </script></body></html>
