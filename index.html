@@ -97,7 +97,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
 <section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><div id="tools" hidden><button id="good" type="button" class="ghost">Navigables</button><p id="geo" role="status" hidden></p><p id="mfNo" role="status" hidden></p></div><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent, hauteur d'eau, moment (jour ou nuit) et pluie (0,2 mm par heure au plus) bons pour ce spot. En gris : au moins un des quatre ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
-<footer><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Vent mesuré : Météo-France et <a href="https://www.openwindmap.org">© les contributeurs du réseau OpenWindMap</a>. Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
+<footer><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Vent mesuré : Météo-France et <a href="https://www.openwindmap.org">© les contributeurs du réseau OpenWindMap</a>. Marée : calculée d'après les relevés des marégraphes du <a href="https://data.shom.fr">Shom</a> (licence ouverte), hors effet de la météo. Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
@@ -166,6 +166,12 @@ const RAIN=.2,dry=x=>x.rain==null||Math.round(x.rain*10)/10<=RAIN;
 // Comparaison sur les valeurs arrondies, celles qui sont affichées
 const windOk=(r,v)=>Math.round(v[0])>=r.min&&Math.round(v[0])<=r.max&&Math.round(v[1]??0)<=r.gust&&r.dirs.includes(Math.round(v[2]/22.5)%16);
 const tideOk=(r,t)=>(r.tmin==null&&r.tmax==null)||(t!=null&&t>=(r.tmin??-99)&&t<=(r.tmax??99));
+// Marée : au marégraphe français le plus proche (moins de 70 km), hauteur au-dessus du zéro des cartes marines, comme dans les annuaires. Ailleurs : modèle Open-Meteo, par rapport au niveau moyen de la mer.
+const ports={},port=s=>ports[s.lat+','+s.lon]??=(self.PORTS||[]).map(p=>({p,km:km(s.lat,s.lon,p.lat,p.lon)})).filter(x=>x.km<70).sort((a,b)=>a.km-b.km)[0]||{},
+  ms=(f,i)=>Date.parse(f.h[0].t+'Z')-f.off*1000+i*36e5;
+// Hauteur d'eau à l'heure i du tableau, i pouvant être fractionnaire
+const tideAt=(s,i)=>{const f=D[s.id],p=port(s).p;if(p)return MAREE.at(p.k,ms(f,i));const n=Math.floor(i),u=f.h[n]?.tide,v=f.h[n+1]?.tide??u;return u==null?null:u+(v-u)*(i-n)};
+function tides(){for(const s of spots){const f=D[s.id];if(!f?.h?.length)continue;const p=self.PORTS&&port(s).p;f.h.forEach((x,i)=>{if(x.sea===undefined)x.sea=x.tide??null;x.tide=!self.PORTS?null:p?MAREE.at(p.k,ms(f,i)):x.sea})}}
 const today=f=>localNow(f).toISOString().slice(0,10);
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const meanDir=h=>{let x=0,y=0;for(const e of h){x+=Math.cos(e.d*Math.PI/180);y+=Math.sin(e.d*Math.PI/180)}return(Math.atan2(y,x)*180/Math.PI+360)%360};
@@ -215,7 +221,7 @@ const spotKey=s=>[s.lat,s.lon,s.sea].join();
 // Ne demande que les spots sans prévision récente (moins de 20 min), sauf si force. Un spot sans prévision reste vide : jamais de vent inventé.
 async function load(force){
   const old=get('cache2',null),me=++run;for(const s of spots){const c=D[s.id]||old?.D?.[s.id];if(c&&(!c.key||c.key===spotKey(s)))D[s.id]={...c,at:c.at??old?.at??0};else delete D[s.id]}
-  fresh();draw();if(!spots.length)return;
+  if(!self.PORTS)await lib('maree.js').catch(()=>{});if(me!==run)return;tides();fresh();draw();if(!spots.length)return;
   const list=spots.filter(s=>force||!D[s.id]?.key||Date.now()-D[s.id].at>12e5);if(!list.length){trouble=null;return tell()}
   const ll={latitude:list.map(s=>s.lat).join(),longitude:list.map(s=>s.lon).join(),timezone:'auto',forecast_days:7},arr=x=>Array.isArray(x)?x:[x];
   try{
@@ -231,7 +237,7 @@ async function load(force){
       ...MOD.slice(0,CHAIN).map((M,k)=>soft(wind([M.id],both(p=>p[k])))),soft(wind(wit,both(p=>p[1]||p[2])))]);
     if(R.slice(0,CHAIN).every(x=>!x))throw first||Error('vent');
     if(me!==run)return;const W=arr(w),M=m?arr(m):[],now=Date.now();list.forEach((s,i)=>D[s.id]={...norm(s,W[i],M[i],pick(i),pick(i+n),pts[i]),at:now,key:spotKey(s)});
-    trouble=null;fresh();put('cache2',{D:Object.fromEntries(spots.filter(s=>D[s.id]).map(s=>[s.id,D[s.id]])),at})
+    tides();trouble=null;fresh();put('cache2',{D:Object.fromEntries(spots.filter(s=>D[s.id]).map(s=>[s.id,D[s.id]])),at})
   }catch(e){if(me!==run)return;trouble=e.why||'erreur';console.warn('Prévisions :',e)}
   draw();tell()}
 let trouble=null;
@@ -309,19 +315,21 @@ function hourly(s,ds){
   if(lim.length===2&&lim[0].ty-lim[1].ty<20){const m=(lim[0].ty+lim[1].ty)/2;lim[0].ty=m+10;lim[1].ty=m-10}
   const lab='<div class="d"></div>'+['Heure','Vent','Rafales','Direct.'].map(x=>`<div>${x}</div>`).join('')+(multi?MOD.map(x=>`<div class="m">${x.n}</div>`).join(''):'')+['Pluie mm','Vagues','Période','Ressenti'].map(x=>`<div>${x}</div>`).join('')+(T.length?`<div>Eau m</div><div class="t">Marée${lim.map(l=>`<b style="top:${l.ty}px">${l.n} ${n1(l.v)}${l.far||' m'}</b>`).join('')}</div>`:'');
   const cell=(v,k='')=>{if(v==null)return`<div class="${k}">–</div>`;const c=sc(v);return`<div class="w ${k} ${c[2]?'inv':''}" style="background:${c[1]}">${r0(v)}</div>`};
-  const grid=ds.map(q=>{const j=judge(s,q),h=f.h.filter(x=>x.t.startsWith(q)&&x.w!=null);if(!h.length)return'';const a=f.h.indexOf(h[0]),pts=f.h.slice(Math.max(0,a-1),a+h.length+1).map((x,i)=>x.tide==null?null:`${(i-(a>0?1:0))*36+18},${y(x.tide).toFixed(1)}`).filter(Boolean),W=h.length*36,X=T.length?crossings(s,q):[],E=T.length?extremes(s,q):[],px=t=>t*36+18-+h[0].t.slice(11,13)*36;
+  const grid=ds.map(q=>{const j=judge(s,q),h=f.h.filter(x=>x.t.startsWith(q)&&x.w!=null);if(!h.length)return'';const a=f.h.indexOf(h[0]),z0=Math.max(0,a-1),z1=Math.min(f.h.length-1,a+h.length),pts=T.length?Array.from({length:(z1-z0)*2+1},(_,i)=>{const p=z0+i/2,v=tideAt(s,p);return v==null?null:`${(p-a)*36+18},${y(v).toFixed(1)}`}).filter(Boolean):[],W=h.length*36,X=T.length?crossings(s,q):[],E=T.length?extremes(s,q):[],px=t=>t*36+18-+h[0].t.slice(11,13)*36;
    return`<div class="day ${j?.go?'ok':''}" data-q="${q}"><div class="d"><span>${new Date(q+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}, ${[...new Set(h.map(x=>x.src))].filter(k=>k!=null).map(k=>MOD[k].n).join(' puis ')}</span></div><div class="cols">${h.map(x=>`<div class="col ${x.t.startsWith(now)?'now':''}"><div class="h ${j?.oks.has(x.t)?'y':j?.dark.has(x.t)?'n':''}">${+x.t.slice(11,13)}</div>${cell(x.w)}${cell(x.g)}<div>${arrow(x.d)}</div>${multi?x.m.map(v=>cell(v?.[0],'m')).join(''):''}<div class="${x.rain>=.05?'wet':''}">${x.rain==null?'–':x.rain>=.05?n1(x.rain):'0'}</div><div>${n1(x.wave)}</div><div>${x.per==null?'–':r0(x.per)+' s'}</div><div>${x.air==null?'–':r0(x.air)+'°'}</div>${T.length?`<div>${n1(x.tide)}</div>`:''}</div>`).join('')}</div>${T.length?`<svg class="tide" width="${W}" height="180" role="img" aria-label="${[...E.map(e=>`marée ${e.up?'haute':'basse'} à ${e.at}, ${n1(e.v)} m`),...X.map(c=>`limite de ${n1(c.L)} m franchie à ${c.at}`)].join(' ; ')||'Marée'}">${pts.length>1?`<path d="M${pts[0].split(',')[0]} 180L${pts.join('L')}L${pts.at(-1).split(',')[0]} 180Z" fill="#2b9aa3"/>`:''}${lim.filter(l=>!l.far).map(l=>`<line x1="0" x2="${W}" y1="${l.y}" y2="${l.y}"/>`).join('')}${E.map(e=>{const x=Math.max(27,Math.min(W-27,px(e.h))),Y=y(e.v)+(e.up?-24:19);return`<text class="e ${e.up?'':'in'}" y="${Y.toFixed(1)}"><tspan x="${x.toFixed(1)}">${e.at}</tspan><tspan x="${x.toFixed(1)}" dy="15">${n1(e.v)} m</tspan></text>`}).join('')}${X.map(c=>{
      // heure de passage : hors de l'eau pour une limite haute, dans l'eau pour une limite basse, toujours à l'écart du sommet ou du creux
      const x=px(c.h),Y=y(c.L),P=lim.find(l=>l.v===c.L)?.ty??Y,left=c.up===(c.L>(tl+th)/2),tx=Math.max(26,Math.min(W-26,x+(left?-34:34)));return`<circle cx="${x.toFixed(1)}" cy="${Y.toFixed(1)}" r="5"/><rect x="${(tx-26).toFixed(1)}" y="${(P-9).toFixed(1)}" width="52" height="18" rx="4"/><text x="${tx.toFixed(1)}" y="${(P+4.5).toFixed(1)}">${c.at}</text>`}).join('')}</svg>`:''}</div>`}).join('');
   return`<div class="tbl"><div class="lab">${lab}</div><div class="wide" tabindex="0" role="region" aria-label="${esc(s.name)}, heure par heure"><div class="grid">${grid}</div></div></div>`}
-// Instants où la hauteur d'eau franchit une limite du spot (interpolation entre deux heures)
+// Instants où la hauteur d'eau franchit une limite du spot (au pas de 10 min, puis interpolation)
 const clock=m=>{m=Math.round(m/5)*5;return`${Math.floor(m/60)%24} h ${String(m%60).padStart(2,'0')}`};
-function crossings(s,q){const T=D[s.id].h,r=rule(s),a=T.findIndex(x=>x.t.startsWith(q)),out=[];if(a<0)return out;
-  for(let i=a;i<T.length-1&&T[i].t.startsWith(q);i++){const u=T[i].tide,v=T[i+1].tide;if(u==null||v==null)continue;for(const L of [r.tmin,r.tmax])if(L!=null&&(u<L)!==(v<L)){const h=+T[i].t.slice(11,13)+(L-u)/(v-u);out.push({h,L,up:v>u,at:clock(h*60)})}}
+function crossings(s,q){const T=D[s.id].h,r=rule(s),a=T.findIndex(x=>x.t.startsWith(q)),out=[];if(a<0||(r.tmin==null&&r.tmax==null))return out;
+  const h0=+T[a].t.slice(11,13),n=T.filter(x=>x.t.startsWith(q)).length;
+  for(let k=0,u=tideAt(s,a),v;k<n*6&&a+(k+1)/6<=T.length-1;k++,u=v){v=tideAt(s,a+(k+1)/6);if(u==null||v==null)continue;for(const L of [r.tmin,r.tmax])if(L!=null&&(u<L)!==(v<L)){const h=h0+(k+(L-u)/(v-u))/6;out.push({h,L,up:v>u,at:clock(h*60)})}}
   return out.sort((x,y)=>x.h-y.h)}
-// Marées hautes et basses du jour : sommet de la parabole passant par trois hauteurs horaires
-function extremes(s,q){const T=D[s.id].h,out=[];for(let i=1;i<T.length-1;i++){const a=T[i-1].tide,b=T[i].tide,c=T[i+1].tide;if(a==null||b==null||c==null)continue;const up=b>a&&b>=c;if(!up&&!(b<a&&b<=c))continue;
-    const k=a-2*b+c,d=k?(a-c)/(2*k):0,t=i+d,base=T.findIndex(x=>x.t.startsWith(q));if(base<0||t<base||t>=base+24)continue;const h=t-base+ +T[base].t.slice(11,13);out.push({h,up,v:b-(a-c)*d/4,at:clock(h*60)})}return out}
+// Marées hautes et basses du jour : sommet de la parabole passant par trois hauteurs horaires, affiné à la minute quand la marée est calculée au marégraphe
+function extremes(s,q){const T=D[s.id].h,out=[],base=T.findIndex(x=>x.t.startsWith(q));if(base<0)return out;for(let i=Math.max(1,base-1);i<Math.min(T.length-1,base+26);i++){const a=T[i-1].tide,b=T[i].tide,c=T[i+1].tide;if(a==null||b==null||c==null)continue;const up=b>a&&b>=c;if(!up&&!(b<a&&b<=c))continue;
+    const k=a-2*b+c,d=k?(a-c)/(2*k):0;let t=i+d,v=b-(a-c)*d/4;if(port(s).p)for(let m=-60;m<=60;m+=2){const z=tideAt(s,i+m/60);if(m===-60||(up?z>v:z<v)){v=z;t=i+m/60}}
+    if(t<base||t>=base+24)continue;const h=t-base+ +T[base].t.slice(11,13);out.push({h,up,v,at:clock(h*60)})}return out}
 function rose(s,a){const p=(b,r)=>[65+r*Math.sin(b*Math.PI/180),65-r*Math.cos(b*Math.PI/180)],[x1,y1]=p(s.sea-90,60),[x2,y2]=p(s.sea+90,60);
   return`<svg viewBox="0 0 130 130" role="img" aria-label="Vent de ${dir(a)}, mer vers ${dir(s.sea)}"><circle cx="65" cy="65" r="60" fill="#ecd9a4"/><path d="M${x1} ${y1}A60 60 0 0 1 ${x2} ${y2}Z" fill="#2b9aa3"/><path transform="rotate(${a+180} 65 65)" d="M65 22 80 88 65 78 50 88Z" fill="#0a2730"/><g font-size="13" font-weight="600" fill="#0a2730" text-anchor="middle"><text x="65" y="17">N</text><text x="65" y="122">S</text><text x="118" y="70">E</text><text x="12" y="70">O</text></g></svg>`}
 let picked=new Set();
@@ -329,7 +337,7 @@ function drawDirs(a){if(a)picked=new Set(a);const p=(b,r)=>`${(150+r*Math.sin(b*
   $('eDirs').innerHTML=DIR.map((n,i)=>{const b=i*22.5,y=picked.has(i),[tx,ty]=p(b,122).split(' ');return`<path data-i="${i}" role="checkbox" tabindex="0" aria-checked="${y}" aria-label="${n}" d="M${p(b-11.25,55)}L${p(b-11.25,148)}A148 148 0 0 1 ${p(b+11.25,148)}L${p(b+11.25,55)}A55 55 0 0 0 ${p(b-11.25,55)}Z"/><text class="${y?'y':''}" x="${tx}" y="${+ty+5}">${n}</text>`}).join('')}
 // Plages horaires où la hauteur d'eau respecte la limite du spot
 function tideSay(s,q){const r=rule(s),T=D[s.id].h,a=T.findIndex(x=>x.t.startsWith(q));if((r.tmin==null&&r.tmax==null)||a<0||T[a].tide==null)return'';
-  const at=h=>{const i=a+Math.floor(h),u=T[i]?.tide,v=T[i+1]?.tide??u;return u==null?null:u+(v-u)*(h%1)},X=crossings(s,q),B=[{h:0,at:'0 h'},...X,{h:24,at:'24 h'}],ok=[];
+  const at=h=>tideAt(s,a+h),X=crossings(s,q),B=[{h:0,at:'0 h'},...X,{h:24,at:'24 h'}],ok=[];
   for(let i=0;i<B.length-1;i++)if(tideOk(r,at((B[i].h+B[i+1].h)/2))){const l=ok.at(-1);if(l&&l[1]===B[i])l[1]=B[i+1];else ok.push([B[i],B[i+1]])}
   const what=r.tmin!=null&&r.tmax!=null?`entre ${n1(r.tmin)} et ${n1(r.tmax)} m`:r.tmin!=null?`au-dessus de ${n1(r.tmin)} m`:`en dessous de ${n1(r.tmax)} m`;
   return`<b>Eau ${what} :</b> ${ok.length?ok.map(([x,y])=>`${x.at}\u00a0–\u00a0${y.at}`.replace(/ h/g,'\u00a0h').replace(/h /g,'h\u00a0')).join(', '):'jamais ce jour-là'}`}
@@ -337,11 +345,11 @@ function detail(id,form){
   const s=spots.find(x=>x.id===id),f=D[id]||{h:[]};if(!s)return;open=id;const ds=dates(),j=judge(s,ds[day]);
   $('sName').textContent=s.name;$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
-  $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (indicatif).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
+  $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
   $('sSrc').innerHTML=(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
   $('sTide').innerHTML=j?tideSay(s,q):'';$('sTide').hidden=!$('sTide').innerHTML;
   const r=rule(s),td=T.filter(x=>x.t.startsWith(q)).map(x=>x.tide);$('eName').value=s.name;$('eWhen').value=r.when;$('eTmin').value=r.tmin??'';$('eTmax').value=r.tmax??'';$('eErr').textContent='';drawDirs(r.dirs);
-  $('eTide').textContent="Hauteur par rapport au niveau moyen de la mer, pas au zéro des cartes marines. "+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
+  const P=port(s);$('eTide').textContent=(P.p?`Même référence que maree.info : hauteur au-dessus du zéro des cartes marines, à ${P.p.n} (${Math.max(1,Math.round(P.km))} km).${P.km>15?' Les heures et les hauteurs peuvent différer un peu à ton spot.':''} `:!self.PORTS?"Le calcul de la marée ne s'est pas chargé. Recharge la page. ":"Pas de marégraphe français à moins de 70 km : estimation d'un modèle, par rapport au niveau moyen de la mer. Ces hauteurs sont donc plus basses que celles des annuaires, et peuvent être négatives. ")+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
   $('eSea').innerHTML=DIR.map((n,i)=>`<option value="${i*22.5}">${n}</option>`).join('');$('eSea').value=Math.round(s.sea/22.5)%16*22.5;
   if(!$('dSpot').open)$('dSpot').showModal();showView(s);showTable();$('dSpot').scrollTop=0;if(form)$('dSpot').scrollTop=$('sForm').offsetTop-70}
 function showTable(){const s=spots.find(x=>x.id===open),ds=dates();$('sTbl').innerHTML=hourly(s,ds);$('modT').textContent=(models?'Masquer':'Voir')+' le détail des modèles';
@@ -405,7 +413,7 @@ async function showView(s){
   if(!wide&&m!=='sea')return;
   const L3=LIDAR.filter(l=>s.lon>=l[1]&&s.lat>=l[2]&&s.lon<=l[3]&&s.lat<=l[4]);let v=base('seabed',s,15);
   if(L3.length){satTiles().addTo(v);const ok=await lay(v,L3.map(l=>shomTiles(l[0])));if(ok===null||open!==s.id)return;
-    if(ok){$('seaKey').innerHTML=(L3.at(-1)[5]?`<div class="depth" aria-label="Hauteur du fond">${[['0 m','#9a9a9a'],['-5 m','#00f5f5'],['-10 m','#00e8e8'],['-15 m','#0a8cff'],['-25 m','#0000e0;color:#fff']].map(([t,c])=>`<span style="background:${c}">${t}</span>`).join('')}</div>`:'')+`Relevé laser du Shom, avec un point tous les 1 à 5 m : les zones rugueuses sont surtout des rochers. Hauteur du fond par rapport au niveau de référence français, proche du niveau moyen de la mer. Le sable a pu bouger depuis ce relevé de ${L3.at(-1)[0].match(/20\d\d/g).join(' à ')}. Ne sert pas à la navigation.`;return}
+    if(ok){$('seaKey').innerHTML=(L3.at(-1)[5]?`<div class="depth" aria-label="Hauteur du fond">${[['0 m','#9a9a9a'],['-5 m','#00f5f5'],['-10 m','#00e8e8'],['-15 m','#0a8cff'],['-25 m','#0000e0;color:#fff']].map(([t,c])=>`<span style="background:${c}">${t}</span>`).join('')}</div>`:'')+`Relevé laser du Shom, avec un point tous les 1 à 5 m : les zones rugueuses sont surtout des rochers. Hauteur du fond par rapport au zéro des altitudes français (IGN), proche du niveau moyen de la mer.${port(s).p?.ign?` Ce zéro correspond à ${n1(port(s).p.ign)} m d'eau sur maree.info à ${port(s).p.n}.`:''} Le sable a pu bouger depuis ce relevé de ${L3.at(-1)[0].match(/20\d\d/g).join(' à ')}. Ne sert pas à la navigation.`;return}
     v=base('seabed',s,12)}else v=base('seabed',s,12);
   const ok=await lay(v,[coarse()]);if(ok===null||open!==s.id)return;
   if(ok)$('seaKey').textContent="Carte européenne EMODnet, avec un point tous les 115 m environ : elle montre le large, pas le détail près de la plage. Rouge : peu profond ; jaune : plus profond. Ne sert pas à la navigation.";else miss('seabed','Pas de carte du fond marin ici pour le moment : elle demande une connexion et couvre surtout les mers d\'Europe.')}
