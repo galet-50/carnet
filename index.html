@@ -30,17 +30,20 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 #days button{padding:4px 0;line-height:1.15;font-size:13px;color:var(--soft)}#days b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
 #days [aria-pressed=true]{background:var(--sea);color:#fff}#days [aria-pressed=true] b{color:#fff}
 .wet{background:#2f7fd6;color:#fff;font-weight:600}
-.row button{position:relative;background:var(--calm);height:120px;padding:4px 3px;display:flex;flex-direction:column;color:var(--ink);overflow:hidden}
-.row .ok{background:var(--ok);color:var(--dark);--gust:#a30d3c}
-.row b{font:700 18px/1 "Barlow Condensed",sans-serif;height:18px;align-self:center}.row small{font:600 13px/1 "Barlow Condensed",sans-serif;height:13px;align-self:center;white-space:nowrap;margin-top:5px}
-.hist{flex:1;width:100%;display:block}.hist rect{fill:currentColor;opacity:.3}.hist polyline{fill:none;stroke:var(--gust);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.row b i{font-style:normal;color:var(--gust)}.hist .n{fill:#0a2730;opacity:.13}.hist .y{opacity:.95}.hist .p{fill:#1668c4;opacity:1}
+.row button{background:var(--calm);height:146px;padding:0;display:flex;flex-direction:column;color:var(--ink);overflow:hidden;container-type:inline-size}
+.row b{font:700 18px/26px "Barlow Condensed",sans-serif;height:26px;width:100%;white-space:nowrap}.row small{font:600 13px/21px "Barlow Condensed",sans-serif;height:21px;width:100%;white-space:nowrap}
+.row b i{font-style:normal;color:#8f0a33}.row .ok b,.row .ok small{background:var(--ok);color:var(--dark)}
+.hist{flex:1;min-height:0;width:calc(100% - 6px);margin:0 3px;display:block}.hist polyline{fill:none;stroke:var(--gust);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hist .n{fill:light-dark(#0a273021,#00000059)}.hist .o{fill:light-dark(#8e9ea3,#5f7a83)}.hist .y{fill:var(--ok)}.hist .p{fill:light-dark(#1668c4,#5aa5f5)}
+.dirs{position:relative;height:17px;margin:0 3px;width:calc(100% - 6px);opacity:.65}.dirs svg{position:absolute;top:3px;width:10px;height:10px;transform:translateX(-50%);display:none}.dirs .a{display:block}
+@container(min-width:90px){.dirs .a{display:none}.dirs .b{display:block}}@container(min-width:200px){.dirs svg{display:block;width:9px}}
 .sp{padding:16px 0 18px;border-top:1px solid var(--line)}.sp:first-child{border:0;padding-top:8px}
 .sp header{display:flex;gap:12px;align-items:center;margin-bottom:10px}.sp header div{flex:1}.sp h2{font-size:28px}
 .day.ok>.d{background:var(--ok);color:var(--dark)}
 .col .h.n{background:var(--sea);color:#fff}.col .h.y{background:var(--ok);color:var(--dark);font-weight:600}
-.row [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}.row .ok[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--dark)}
+.row [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}.row button:focus-visible{outline:3px solid var(--coral)}
 #sTide{margin:0 16px 18px;padding:12px 14px;border-radius:8px;background:var(--calm);font-size:16px}
-#key{padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+#key .hint{font-size:14px}#key b{font-weight:600;display:block;margin-bottom:6px}#key{padding-top:14px;border-top:1px solid var(--line);font-size:14px}
 #note{background:light-dark(#ffe3dc,#5b2a24);padding-block:10px;font-size:15px}
 #empty{padding-block:48px}
 footer{padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--soft)}footer a{color:inherit}
@@ -82,8 +85,8 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div class="top"><b>Mes spots</b><button id="add">Carte</button><button id="set">Réglages</button></div>
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
-<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><p class="hint" id="key">Chaque barre est une heure de vent, chaque case une journée. Fond assombri : la nuit. Barres foncées : heures qui remplissent tes critères. Ligne rouge : rafales. Traits bleus : pluie. Chiffres : vent établi moyen, puis rafales moyennes, sur ces heures seulement, en nœuds. Touche une journée pour le détail.</p></section>
-<footer><div class="scale" id="scale" aria-label="Couleurs du vent en nœuds"></div><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
+<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent et hauteur d'eau bonnes pour ce spot. En gris : au moins une des deux ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
+<footer><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
@@ -117,8 +120,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('kite.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('kite.'+k,JSON.stringify(v))}catch{}};
 const DIR=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'],dir=a=>DIR[Math.round(a/22.5)%16];
 const JOUR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-// Couleur par force de vent : [seuil haut en nœuds, couleur, texte clair]
-const SC=[[8,'#d5e2e1'],[12,'#a5dcd3'],[16,'#4cc7a6'],[20,'#f4d83f'],[25,'#ff9f3f'],[32,'#f7604a'],[999,'#a3216f',1]],sc=v=>SC.find(s=>v<s[0])||SC[0];
+// Couleur par force de vent, sur la valeur arrondie : [dernier nœud inclus, couleur, texte clair]
+const SC=[[8,'#b9d9f0'],[14,'#79d0cc'],[20,'#37b872'],[25,'#f4d03a'],[30,'#ff9433'],[40,'#ee5340'],[999,'#97206b',1]],sc=v=>SC.find(s=>Math.round(v)<=s[0]);
 let spots=get('spots',[
 {id:'a',name:"L'Almanarre, Hyères",lat:43.06,lon:6.13,sea:260},
 {id:'b',name:"L'Espiguette",lat:43.49,lon:4.13,sea:190},
@@ -223,7 +226,7 @@ function judge(s,q){ // meilleur créneau du jour q pour le spot s
     const C=[['Pas assez de vent',x=>x.w<r.min],['Trop de vent',x=>x.w>r.max],['Trop de rafales',x=>(x.g??0)>r.gust],['Mauvaise direction',x=>!r.dirs.includes(Math.round(x.d/22.5)%16)],[L.every(x=>x.tide==null)?"Hauteur d'eau inconnue":"Hauteur d'eau hors limites",x=>!tideOk(r,x.tide)]].map(([n,t])=>[n,L.filter(t).length]);why=C.reduce((a,b)=>b[1]>a[1]?b:a)[0]}
   const seen=MOD.map((_,k)=>{const y=base.map(x=>x.m[k]).filter(Boolean);if(y.length<base.length*.7)return null;const n=y.filter(z=>windOk(r,z)).length;return go?n>=y.length*.6:n<P.len}).filter(x=>x!=null);
   const wet=v.map(x=>x.rain).filter(x=>x!=null),rain=wet.length?wet.reduce((a,b)=>a+b,0):null;
-  return{go,seen,rain,dark:new Set(v.filter(x=>!sun(x)).map(x=>x.t)),oks:new Set(go?v.filter(ok).map(x=>x.t):[]),best,v,w,g:gs.length?avg(gs):null,d,why,n:go?best.length:0}}
+  return{go,seen,rain,fit:new Set(v.filter(x=>r.dirs.includes(Math.round(x.d/22.5)%16)&&tideOk(r,x.tide)).map(x=>x.t)),dark:new Set(v.filter(x=>!sun(x)).map(x=>x.t)),oks:new Set(go?v.filter(ok).map(x=>x.t):[]),best,v,w,g:gs.length?avg(gs):null,d,why,n:go?best.length:0}}
 const trust=j=>{const n=j.seen.length,y=j.seen.filter(Boolean).length;return n<2?'Un seul modèle disponible':`<span class="trust" aria-hidden="true">${j.seen.map((_,i)=>`<b class="${i<y?'y':''}"></b>`).join('')}</span>Accord : ${y} modèle${y>1?'s':''} sur ${n}`};
 function wing(w){const t=P.kg*2.4/w,Q=(P.quiver.match(/\d+([.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));return Q.length?'aile '+String(Q.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)).replace('.',',')+' m²':'aile env. '+Math.round(t)+' m²'}
 const mm=v=>v==null?'pluie inconnue':v<.1?'pas de pluie':'pluie '+(v<10?v.toFixed(1).replace('.',','):Math.round(v))+' mm';
@@ -238,8 +241,13 @@ function draw(){
   $('days').innerHTML=ds.map((q,i)=>{const o=new Date(q+'T12:00');return`<button data-d="${i}">${JOUR[o.getDay()]}<b>${o.getDate()}</b></button>`}).join('');
   $('list').innerHTML=spots.map(s=>`<section class="sp" data-sp="${esc(s.id)}"><header><div><h2>${esc(s.name)}</h2></div><button class="ghost" data-s="${esc(s.id)}" aria-label="Régler ${esc(s.name)}">Régler</button></header><div class="row">${ds.map((q,i)=>{const j=judge(s,q);return j?`<button class="${j.go?'ok':''}" data-d="${i}" aria-label="${esc(s.name)}, ${JOUR[new Date(q+'T12:00').getDay()]} : ${esc(j.why)}, ${j.go?`${r0(j.w)} nœuds de ${dir(j.d)} en moyenne, rafales ${r0(j.g)}, `:''}${mm(j.rain)}">${bars(j)}</button>`:`<button data-d="${i}" aria-label="Pas de prévision">–</button>`}).join('')}</div></section>`).join('');
   pick(day)}
-// Histogramme d'une journée : une barre par heure, ligne des rafales au-dessus, échelle fixe de 0 à 45 nœuds pour comparer jours et spots
-const bars=j=>{const n=j.v.length,Y=v=>60-Math.max(1,Math.min(1,v/45)*60),line=j.v.map((x,i)=>x.g==null?'':`${i*4+2},${Y(x.g).toFixed(1)}`).filter(Boolean).join(' ');return`<b>${j.go?`${r0(j.w)}${j.g==null?'':` <i>${r0(j.g)}</i>`}`:''}</b><svg class="hist" viewBox="0 0 ${n*4} 60" preserveAspectRatio="none" aria-hidden="true">${j.v.map((x,i)=>j.dark.has(x.t)?`<rect class="n" x="${i*4}" width="4.05" height="60"/>`:'').join('')}${j.v.map((x,i)=>{const h=60-Y(x.w);return`<rect class="${j.oks.has(x.t)?'y':''}" x="${i*4+.3}" width="3.4" y="${(60-h).toFixed(1)}" height="${h.toFixed(1)}"/>${x.rain>=.1?`<rect class="p" x="${i*4}" width="4" y="0" height="${Math.min(12,4+x.rain*3).toFixed(1)}"/>`:''}`}).join('')}<polyline points="${line}"/></svg><small>${j.go?`${+j.best[0].t.slice(11,13)}–${+j.best.at(-1).t.slice(11,13)+1} h`:''}</small>`};
+// Histogramme d'une journée : une barre par heure, échelle fixe de 0 à 45 nœuds pour comparer jours et spots.
+// Barre colorée selon le vent établi si direction et hauteur d'eau conviennent, grise sinon ; trait vert dessous si tous les critères sont réunis.
+const bars=j=>{const n=j.v.length,Y=v=>60-Math.max(1,Math.min(1,v/45)*60),line=j.v.map((x,i)=>x.g==null?'':`${i*4+2},${Y(x.g).toFixed(1)}`).filter(Boolean).join(' '),
+  rect=(c,i,y,h,w=4.05,dx=0,f='')=>`<rect class="${c}" x="${i*4+dx}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}"${f&&` style="fill:${f}"`}/>`;
+  return`<b>${j.go?`${r0(j.w)}${j.g==null?'':` <i>${r0(j.g)}</i>`}`:''}</b><svg class="hist" viewBox="0 0 ${n*4} 65" preserveAspectRatio="none" aria-hidden="true">${j.v.map((x,i)=>{const y=Y(x.w),fit=j.fit.has(x.t);
+    return(j.dark.has(x.t)?rect('n',i,0,65):'')+rect(fit?'':'o',i,y,60-y,3.5,.25,fit?sc(x.w)[1]:'')+(j.oks.has(x.t)?rect('y',i,61.5,3.5):'')+(x.rain>=.1?rect('p',i,0,Math.min(12,4+x.rain*3)):'')}).join('')}<polyline points="${line}"/></svg>
+<span class="dirs" aria-hidden="true">${j.v.map((x,i)=>arrow(x.d).replace('class="arw"',`class="${[i%6===3?'a':'',i%3===1?'b':''].join(' ').trim()}" style="left:${((i+.5)/n*100).toFixed(1)}%"`)).join('')}</span><small>${j.go?`${+j.best[0].t.slice(11,13)}–${+j.best.at(-1).t.slice(11,13)+1} h`:''}</small>`};
 // Choix d'un jour : titre et jour sélectionné
 function pick(i){
   day=i;const ds=dates(),q=ds[day],R=spots.map(s=>({s,j:judge(s,q)})),G=R.filter(x=>x.j?.go).sort((a,b)=>b.j.n-a.j.n||b.j.w-a.j.w),nm=label(q,day,D[spots[0].id]);
@@ -313,7 +321,7 @@ $('nNo').onclick=unpin;
 $('sat').onclick=()=>{if(!map)return;const on=map.hasLayer(tiles.plan);map.removeLayer(on?tiles.plan:tiles.sat);(on?tiles.sat:tiles.plan).addTo(map);$('sat').setAttribute('aria-pressed',on)};
 $('fAdd').onsubmit=async e=>{e.preventDefault();if(!pin)return;if(ex){spots=[];ex=false}spots.push({id:Date.now().toString(36),name:$('nName').value.trim()||'Mon spot',lat:pin.lat,lon:pin.lon,sea:+$('nSea').value});put('spots',spots);const n=spots.at(-1).name;unpin();$('tip').textContent=n+' est ajouté. Touche son repère pour régler ses critères, ou la carte pour en ajouter un autre.';drawPins();await load();drawPins()};
 
-$('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';color:#fff':''}">${i?SC[i-1][0]:0}${i===SC.length-1?'+':''}</span>`).join('');
+$('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';color:#fff':''}">${i?i===SC.length-1?`${SC[i-1][0]+1}+`:`${SC[i-1][0]+1}–${s[0]}`:`0–${s[0]}`}</span>`).join('');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
