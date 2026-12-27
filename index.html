@@ -22,10 +22,8 @@ body>header{background:var(--sea);color:#fff;position:relative;overflow:hidden;p
 body>header .top{display:flex;align-items:center;gap:8px;position:relative}
 body>header .top b{flex:1;font-weight:600}
 body>header .top button{padding:0 12px;background:#ffffff1f;color:#fff}
-body>header h1{font-size:clamp(32px,8vw,48px);max-width:13em;margin:18px 0 6px;position:relative;padding-right:84px;text-wrap:balance}
-body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em;padding-right:84px}
-#kite{position:absolute;right:max(3vw,8px);bottom:-6px;width:112px;height:150px}
-@media(min-width:600px){#kite{width:82px;height:110px}}
+body>header h1{font-size:clamp(32px,8vw,48px);max-width:13em;margin:18px 0 6px;position:relative;text-wrap:balance}
+body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 #week{padding:0 max(5vw,16px) 18px}
 #days,.row{display:grid;grid-template-columns:repeat(var(--d,7),minmax(0,1fr));gap:4px}
 #days{position:sticky;top:0;z-index:2;background:var(--bg);margin-inline:calc(-1*max(5vw,16px));padding:10px max(5vw,16px) 6px}
@@ -80,7 +78,6 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 #eDirs{display:block;width:100%;max-width:300px;margin:8px auto}#eDirs path{fill:var(--calm);stroke:var(--bg);stroke-width:3;cursor:pointer}#eDirs [aria-checked=true]{fill:var(--ok)}#eDirs text{font:600 14px Barlow,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}#eDirs text.y{fill:var(--dark)}#eDirs path:focus{outline:0!important}#eDirs path:focus-visible{stroke:var(--coral)}
 </style></head><body>
 <header>
-<svg id="kite" viewBox="0 0 112 150" aria-hidden="true"><path d="M30 48 66 138M98 34 66 138" stroke="#ffffff70" fill="none"/><path d="M14 52C22 12 74-4 104 32 82 22 40 28 14 52Z" fill="#ff5a45"/><path d="M14 52C22 12 74-4 104 32 78 8 34 18 14 52Z" fill="#ffb39f"/><path d="M45 13 47 32M74 11 73 25" stroke="#0b4654" stroke-width="3"/><path d="M0 146q14-10 28 0t28 0 28 0 28 0v4H0Z" fill="#7fc9c4"/></svg>
 <div class="top"><b>Mes spots</b><button id="add">Carte</button><button id="set">Réglages</button></div>
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
