@@ -136,7 +136,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 22 h 05</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 22 h 12</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -250,7 +250,9 @@ CAL.push(...[
 const COM={w:[3,2,1],com:true,c:[[[1.118,-.149,-.317,.19,.112,.393,.049,.069,.112,.052,.452,.074,-.023,-.14,-.079],[1.57,.418,-.286,.112,.072,.297,.076,.052,.087,.007,.677,-.064,-.029,-.094,-.018]],[[.973,-.159,-.245,.207,.051,.513,.098,.047,.191,.078,.306,.058,.01,-.234,-.103],[1.397,-.022,-.052,.322,-.108,.428,.18,.021,.066,.049,.563,-.105,.001,-.087,-.048]],[[1.239,-.746,-.711,.428,-.148,.54,.179,.071,.13,.033,.227,.022,-.01,-.188,-.036],[3.674,-.365,-.575,.607,-.445,.734,-.025,.088,-.145,-.093,.17,.166,-.061,.084,.131]]]};
 // Stations côtières françaises : le calcul commun vaut à moins de 75 km de l'une d'elles. Ailleurs, vent des modèles sans correction.
 const ZONE=[[42.92,3.06],[43.51,4.69],[43.44,5.21],[43.33,5.05],[49.33,-0.43],[46.18,-1.19],[45.63,-0.97],[46.24,-1.56],[46.05,-1.41],[41.92,8.79],[42.53,8.79],[41.51,9.1],[42.54,9.49],[41.59,9.36],[41.92,9.4],[48.86,-3.0],[48.83,-3.47],[48.64,-2.25],[48.68,-4.33],[47.85,-3.98],[48.75,-4.01],[47.8,-4.37],[48.55,-4.66],[48.33,-4.77],[47.92,-4.38],[48.66,-4.08],[47.84,-3.87],[43.49,4.14],[44.63,-1.25],[45.21,-0.78],[45.03,-0.47],[45.38,-1.12],[43.58,3.96],[44.43,-1.25],[43.63,-1.45],[47.31,-2.15],[47.23,-2.3],[49.73,-1.94],[49.66,-1.63],[49.7,-1.27],[49.11,-1.61],[48.83,-1.61],[48.86,-1.57],[49.4,-1.17],[49.57,-1.27],[47.29,-3.22],[47.33,-3.2],[47.48,-3.1],[47.6,-2.71],[51.06,2.34],[50.87,1.58],[50.51,1.62],[43.39,-1.69],[49.93,1.09],[50.19,1.52],[43.42,6.74],[43.1,6.15],[43.11,5.9],[46.48,-1.73],[46.35,-1.33],[46.69,-2.33],[46.72,-2.39],[47.0,-2.26],[43.56,6.95],[43.65,7.21]];
-const calOf=s=>CAL.find(c=>km(s.lat,s.lon,c.lat,c.lon)<=c.km)||(ZONE.some(z=>km(s.lat,s.lon,z[0],z[1])<=75)?COM:undefined);
+// Choix du 27/12/2026 : le même calcul commun partout. Mettre STATIONS à true rétablit Collignon calé sur le Homet et les réglages par station.
+const STATIONS=false;
+const calOf=s=>STATIONS&&CAL.find(c=>km(s.lat,s.lon,c.lat,c.lon)<=c.km)||(ZONE.some(z=>km(s.lat,s.lon,z[0],z[1])<=75)?COM:undefined);
 // Calcul commun pour le modèle k : v au large, l au spot
 function common(s,k,v,l){
   if(!v)return v;l=l||v;const a=(v[2]-s.sea)*Math.PI/180,H=[1,Math.cos(a),Math.sin(a),Math.cos(2*a),Math.sin(2*a)];
