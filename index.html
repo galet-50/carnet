@@ -82,7 +82,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div class="top"><b>Mes spots</b><button id="add">Carte</button><button id="set">Réglages</button></div>
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
-<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><p class="hint" id="key">Chaque barre est une heure de vent, chaque case une journée. Fond assombri : la nuit. Barres foncées : heures qui remplissent tes critères. Ligne rouge : rafales. Traits bleus : pluie. Chiffres : maximum du vent établi, puis des rafales, en nœuds. Touche une journée pour le détail.</p></section>
+<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><p class="hint" id="key">Chaque barre est une heure de vent, chaque case une journée. Fond assombri : la nuit. Barres foncées : heures qui remplissent tes critères. Ligne rouge : rafales. Traits bleus : pluie. Chiffres : maximum du vent établi, puis des rafales, entre le lever et le coucher du soleil, en nœuds. Touche une journée pour le détail.</p></section>
 <footer><div class="scale" id="scale" aria-label="Couleurs du vent en nœuds"></div><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
@@ -126,11 +126,11 @@ let spots=get('spots',[
 {id:'d',name:'Wissant',lat:50.89,lon:1.66,sea:320}]),ex=!get('spots',null);
 let models=get('models',false),P=get('prefs',{min:13,max:32,kg:75,len:2,quiver:'7, 9, 12'}),D={},day=0,open=null,demo=false,at=null;
 // Prévision affichée : AROME, puis ARPEGE, puis GFS (CHAIN premiers modèles). Les suivants servent seulement à mesurer l'accord.
-// d : taille de maille en degrés ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
+// d (et dx) : taille de maille en degrés ; y0 : latitude de départ de la grille ; gap : marge sans terre, en mailles depuis le centre ; tol : part de terre tolérée ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
 const MOD=[
-{id:'meteofrance_arome_france',n:'AROME',d:.025,far:25,box:[-12,37.5,16,55.4]},
-{id:'meteofrance_arpege_europe',n:'ARPEGE',d:.1,far:50,box:[-32,20,42,72]},
-{id:'gfs_seamless',n:'GFS',d:.25,far:60},
+{id:'meteofrance_arome_france',n:'AROME',d:.025,gap:1,tol:0,far:25,box:[-12,37.5,16,55.4]},
+{id:'meteofrance_arpege_europe',n:'ARPEGE',d:.1,gap:.5,tol:.2,far:50,box:[-32,20,42,72]},
+{id:'gfs_seamless',n:'GFS',d:.11714935,dx:.1171875,y0:-89.9121261,gap:.5,tol:.2,far:60},
 {id:'icon_seamless',n:'ICON'},{id:'ecmwf_ifs025',n:'ECMWF'},{id:'ukmo_seamless',n:'UKMO'}],CHAIN=3;
 const r0=v=>v==null?'–':Math.round(v);
 const off=(s,a)=>Math.abs(((a-s.sea+540)%360)-180);          // écart entre vent et large
@@ -156,7 +156,7 @@ function chain(h){
       W+=p;w+=p*v[0];if(v[1]!=null){G+=p;g+=p*v[1]}X+=p*Math.cos(v[2]*Math.PI/180);Y+=p*Math.sin(v[2]*Math.PI/180);if(p>top){top=p;src=k}}
     return W?{...x,w:w/W,g:G?g/G:null,d:(Math.atan2(Y,X)*180/Math.PI+360)%360,src}:{...x,w:null,g:null,d:0,src}})}
 const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
-// Pour chaque modèle, la maille la plus proche du spot, côté mer, sans terre ni dans la maille ni dans la moitié des voisines.
+// Pour chaque modèle, la maille la plus proche du spot, côté mer, sans terre dedans ou presque (AROME, plus fin : ni dans la moitié des voisines).
 // À défaut (détroit, baie), on resserre la marge, puis on prend la maille qui contient le moins de terre.
 const PT={};
 function seaPoints(s){
@@ -166,12 +166,12 @@ function seaPoints(s){
   const land=(la,lo,half)=>{let n=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(polys.some(r=>inside(r,lo+i/3*half,la+j/3*half)))n++;return n};
   return PT[key]=MOD.slice(0,CHAIN).map(M=>{
     if(M.box&&!(s.lon>M.box[0]&&s.lon<M.box[2]&&s.lat>M.box[1]&&s.lat<M.box[3]))return null;
-    const C=[],n=Math.ceil(M.far/111.2/M.d),m=Math.ceil(n/cs),y0=Math.round(s.lat/M.d),x0=Math.round(s.lon/M.d);
-    for(let i=-n;i<=n;i++)for(let j=-m;j<=m;j++){const la=(y0+i)*M.d,lo=(x0+j)*M.d,D=km(s.lat,s.lon,la,lo);if(D>M.far||D<.5)continue;
+    const C=[],dx=M.dx||M.d,o=M.y0||0,n=Math.ceil(M.far/111.2/M.d),m=Math.ceil(n/cs),y0=Math.round((s.lat-o)/M.d),x0=Math.round(s.lon/dx);
+    for(let i=-n;i<=n;i++)for(let j=-m;j<=m;j++){const la=o+(y0+i)*M.d,lo=(x0+j)*dx,D=km(s.lat,s.lon,la,lo);if(D>M.far||D<.5)continue;
       const br=(Math.atan2((lo-s.lon)*cs,la-s.lat)*180/Math.PI+360)%360;if(off(s,br)<=75)C.push({lat:+la.toFixed(4),lon:+lo.toFixed(4),km:D})}
     C.sort((x,y)=>x.km-y.km);
     if(!near)return C.find(x=>x.km>=M.d*111.2*1.3)||C.at(-1);
-    return C.find(x=>!land(x.lat,x.lon,M.d))||C.find(x=>!land(x.lat,x.lon,M.d/2))||C.map(x=>({...x,n:land(x.lat,x.lon,M.d/2)})).sort((x,y)=>x.n-y.n||x.km-y.km)[0]||{lat:s.lat,lon:s.lon,km:0}})}
+    return C.find(x=>land(x.lat,x.lon,M.d*M.gap)<=49*M.tol)||C.find(x=>!land(x.lat,x.lon,M.d/2))||C.map(x=>({...x,n:land(x.lat,x.lon,M.d/2)})).sort((x,y)=>x.n-y.n||x.km-y.km)[0]||{lat:s.lat,lon:s.lon,km:0}})}
 // Réponses Open-Meteo -> tableau d'heures. R[k] : modèle k au large ; L[k] : même modèle sur la maille du spot, utilisée par vent de terre. Heures GMT.
 function norm(s,w,m,R,L,pts){
   const H=w.hourly,o=w.utc_offset_seconds,M={};m?.hourly?.time.forEach((t,i)=>M[t]={wave:m.hourly.wave_height?.[i],per:m.hourly.wave_period?.[i],tide:m.hourly.sea_level_height_msl?.[i],sst:m.hourly.sea_surface_temperature?.[i]});
@@ -239,7 +239,7 @@ function draw(){
   $('list').innerHTML=spots.map(s=>`<section class="sp" data-sp="${esc(s.id)}"><header><div><h2>${esc(s.name)}</h2></div><button class="ghost" data-s="${esc(s.id)}" aria-label="Régler ${esc(s.name)}">Régler</button></header><div class="row">${ds.map((q,i)=>{const j=judge(s,q);return j?`<button class="${j.go?'ok':''}" data-d="${i}" aria-label="${esc(s.name)}, ${JOUR[new Date(q+'T12:00').getDay()]} : ${esc(j.why)}, ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${mm(j.rain)}">${bars(j)}</button>`:`<button data-d="${i}" aria-label="Pas de prévision">–</button>`}).join('')}</div></section>`).join('');
   pick(day)}
 // Histogramme d'une journée : une barre par heure, ligne des rafales au-dessus, échelle fixe de 0 à 45 nœuds pour comparer jours et spots
-const bars=j=>{const n=j.v.length,Y=v=>60-Math.max(1,Math.min(1,v/45)*60),gu=j.v.map(x=>x.g).filter(x=>x!=null),line=j.v.map((x,i)=>x.g==null?'':`${i*4+2},${Y(x.g).toFixed(1)}`).filter(Boolean).join(' ');return`<b>${r0(Math.max(...j.v.map(x=>x.w)))}${gu.length?` <i>${r0(Math.max(...gu))}</i>`:''}</b><svg class="hist" viewBox="0 0 ${n*4} 60" preserveAspectRatio="none" aria-hidden="true">${j.v.map((x,i)=>j.dark.has(x.t)?`<rect class="n" x="${i*4}" width="4.05" height="60"/>`:'').join('')}${j.v.map((x,i)=>{const h=60-Y(x.w);return`<rect class="${j.oks.has(x.t)?'y':''}" x="${i*4+.3}" width="3.4" y="${(60-h).toFixed(1)}" height="${h.toFixed(1)}"/>${x.rain>=.1?`<rect class="p" x="${i*4}" width="4" y="0" height="${Math.min(12,4+x.rain*3).toFixed(1)}"/>`:''}`}).join('')}<polyline points="${line}"/></svg><small>${j.go?`${+j.best[0].t.slice(11,13)}–${+j.best.at(-1).t.slice(11,13)+1} h`:''}</small>`};
+const bars=j=>{const n=j.v.length,Y=v=>60-Math.max(1,Math.min(1,v/45)*60),jour=j.v.filter(x=>!j.dark.has(x.t)),J=jour.length?jour:j.v,gu=J.map(x=>x.g).filter(x=>x!=null),line=j.v.map((x,i)=>x.g==null?'':`${i*4+2},${Y(x.g).toFixed(1)}`).filter(Boolean).join(' ');return`<b>${r0(Math.max(...J.map(x=>x.w)))}${gu.length?` <i>${r0(Math.max(...gu))}</i>`:''}</b><svg class="hist" viewBox="0 0 ${n*4} 60" preserveAspectRatio="none" aria-hidden="true">${j.v.map((x,i)=>j.dark.has(x.t)?`<rect class="n" x="${i*4}" width="4.05" height="60"/>`:'').join('')}${j.v.map((x,i)=>{const h=60-Y(x.w);return`<rect class="${j.oks.has(x.t)?'y':''}" x="${i*4+.3}" width="3.4" y="${(60-h).toFixed(1)}" height="${h.toFixed(1)}"/>${x.rain>=.1?`<rect class="p" x="${i*4}" width="4" y="0" height="${Math.min(12,4+x.rain*3).toFixed(1)}"/>`:''}`}).join('')}<polyline points="${line}"/></svg><small>${j.go?`${+j.best[0].t.slice(11,13)}–${+j.best.at(-1).t.slice(11,13)+1} h`:''}</small>`};
 // Choix d'un jour : titre et jour sélectionné
 function pick(i){
   day=i;const ds=dates(),q=ds[day],R=spots.map(s=>({s,j:judge(s,q)})),G=R.filter(x=>x.j?.go).sort((a,b)=>b.j.n-a.j.n||b.j.w-a.j.w),nm=label(q,day,D[spots[0].id]);
