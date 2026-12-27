@@ -85,7 +85,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div class="top"><b>Mes spots</b><button id="add">Carte</button><button id="set">Réglages</button></div>
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
-<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent et hauteur d'eau bonnes pour ce spot. En gris : au moins une des deux ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
+<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent, hauteur d'eau et moment (jour ou nuit) bons pour ce spot. En gris : au moins un des trois ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
 <footer><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
@@ -217,7 +217,7 @@ const dates=()=>{const f=D[spots[0]?.id];if(!f)return[];const n=today(f);return[
 function judge(s,q){ // meilleur créneau du jour q pour le spot s
   const f=D[s.id];if(!f)return null;const v=f.h.filter(x=>x.t.startsWith(q)&&x.w!=null),r=rule(s);if(!v.length)return null;
   const [up=q+'T07:00',dn=q+'T21:00']=f.sun[q]||[],now=localNow(f).toISOString().slice(0,13);
-  const sun=x=>x.t>=up.slice(0,13)&&x.t.slice(0,13)<dn.slice(0,13),lit=x=>x.t.slice(0,13)>=now&&(r.when==='tout'||sun(x)===(r.when==='jour')),ok=x=>lit(x)&&windOk(r,[x.w,x.g,x.d])&&tideOk(r,x.tide);
+  const sun=x=>x.t>=up.slice(0,13)&&x.t.slice(0,13)<dn.slice(0,13),hour=x=>r.when==='tout'||sun(x)===(r.when==='jour'),lit=x=>x.t.slice(0,13)>=now&&hour(x),ok=x=>lit(x)&&windOk(r,[x.w,x.g,x.d])&&tideOk(r,x.tide);
   let best=[],cur=[];for(const x of [...v,null]){if(x&&ok(x))cur.push(x);else{if(cur.length>best.length)best=cur;cur=[]}}
   const go=best.length>=P.len,L=v.filter(lit),base=go?v.filter(ok):L.length?L:v,w=avg(base.map(x=>x.w)),gs=base.map(x=>x.g).filter(x=>x!=null),d=meanDir(base);let why;
   if(go)why=`Session ${+best[0].t.slice(11,13)} h – ${+best.at(-1).t.slice(11,13)+1} h`;
@@ -226,7 +226,7 @@ function judge(s,q){ // meilleur créneau du jour q pour le spot s
     const C=[['Pas assez de vent',x=>x.w<r.min],['Trop de vent',x=>x.w>r.max],['Trop de rafales',x=>(x.g??0)>r.gust],['Mauvaise direction',x=>!r.dirs.includes(Math.round(x.d/22.5)%16)],[L.every(x=>x.tide==null)?"Hauteur d'eau inconnue":"Hauteur d'eau hors limites",x=>!tideOk(r,x.tide)]].map(([n,t])=>[n,L.filter(t).length]);why=C.reduce((a,b)=>b[1]>a[1]?b:a)[0]}
   const seen=MOD.map((_,k)=>{const y=base.map(x=>x.m[k]).filter(Boolean);if(y.length<base.length*.7)return null;const n=y.filter(z=>windOk(r,z)).length;return go?n>=y.length*.6:n<P.len}).filter(x=>x!=null);
   const wet=v.map(x=>x.rain).filter(x=>x!=null),rain=wet.length?wet.reduce((a,b)=>a+b,0):null;
-  return{go,seen,rain,fit:new Set(v.filter(x=>r.dirs.includes(Math.round(x.d/22.5)%16)&&tideOk(r,x.tide)).map(x=>x.t)),dark:new Set(v.filter(x=>!sun(x)).map(x=>x.t)),oks:new Set(go?v.filter(ok).map(x=>x.t):[]),best,v,w,g:gs.length?avg(gs):null,d,why,n:go?best.length:0}}
+  return{go,seen,rain,fit:new Set(v.filter(x=>hour(x)&&r.dirs.includes(Math.round(x.d/22.5)%16)&&tideOk(r,x.tide)).map(x=>x.t)),dark:new Set(v.filter(x=>!sun(x)).map(x=>x.t)),oks:new Set(go?v.filter(ok).map(x=>x.t):[]),best,v,w,g:gs.length?avg(gs):null,d,why,n:go?best.length:0}}
 const trust=j=>{const n=j.seen.length,y=j.seen.filter(Boolean).length;return n<2?'Un seul modèle disponible':`<span class="trust" aria-hidden="true">${j.seen.map((_,i)=>`<b class="${i<y?'y':''}"></b>`).join('')}</span>Accord : ${y} modèle${y>1?'s':''} sur ${n}`};
 function wing(w){const t=P.kg*2.4/w,Q=(P.quiver.match(/\d+([.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));return Q.length?'aile '+String(Q.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)).replace('.',',')+' m²':'aile env. '+Math.round(t)+' m²'}
 const mm=v=>v==null?'pluie inconnue':v<.1?'pas de pluie':'pluie '+(v<10?v.toFixed(1).replace('.',','):Math.round(v))+' mm';
