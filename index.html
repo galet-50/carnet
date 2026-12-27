@@ -89,7 +89,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div class="top"><b>Mes spots</b><button id="add">Carte</button><button id="set">Réglages</button></div>
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
-<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><div id="tools" hidden><button id="near" type="button" class="ghost">Les plus proches</button><button id="good" type="button" class="ghost">Navigables</button><p id="geo" role="status" hidden></p></div><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent, hauteur d'eau, moment (jour ou nuit) et pluie (0,2 mm par heure au plus) bons pour ce spot. En gris : au moins un des quatre ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
+<section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><div id="tools" hidden><button id="good" type="button" class="ghost">Navigables</button><p id="geo" role="status" hidden></p></div><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent, hauteur d'eau, moment (jour ou nuit) et pluie (0,2 mm par heure au plus) bons pour ce spot. En gris : au moins un des quatre ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
 <footer><span id="fresh"></span> Prévisions heure par heure. Vent pris au large (ou au spot par vent de terre) : AROME, puis ARPEGE, puis GFS. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
@@ -253,22 +253,23 @@ function wing(w){const t=P.kg*2.4/w,Q=(P.quiver.match(/\d+([.,]\d+)?/g)||[]).map
 const mm=v=>v==null?'pluie inconnue':v<.1?'pas de pluie':'pluie '+(v<10?v.toFixed(1).replace('.',','):Math.round(v))+' mm';
 const arrow=a=>`<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${Math.round(a+180)} 12 12)" d="M12 1 20 21 12 16 4 21Z" fill="currentColor"/></svg>`;
 const label=(q,i,f)=>q===today(f)?"Aujourd'hui":new Date(q+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});
-// Ordre et filtre de l'accueil. La position reste sur l'appareil, arrondie à environ 1 km ; la dernière connue sert en attendant la nouvelle.
-let near=get('near',false),good=get('good',false),pos=get('pos',null);
+// Ordre et filtre de l'accueil : du spot le plus proche au plus loin, automatiquement. La position reste sur l'appareil, arrondie à environ 1 km ; la dernière connue sert en attendant la nouvelle. Sans position, ordre d'ajout.
+let good=get('good',false),pos=get('pos',null),watch=null;
 const away=s=>{const k=Math.PI/180,a=Math.sin((s.lat-pos.lat)*k/2)**2+Math.cos(s.lat*k)*Math.cos(pos.lat*k)*Math.sin((s.lon-pos.lon)*k/2)**2;return Math.asin(Math.sqrt(a))};
-const shown=ds=>(near&&pos?[...spots].sort((a,b)=>away(a)-away(b)):spots).filter(s=>!good||ds.some(q=>judge(s,q)?.go));
+const sorted=()=>pos?[...spots].sort((a,b)=>away(a)-away(b)):spots,shown=ds=>sorted().filter(s=>!good||ds.some(q=>judge(s,q)?.go));
 const say=t=>{$('geo').textContent=t;$('geo').hidden=!t};
-function locate(){if(!near)return;
-  const fail=e=>{if(!near)return;if(e?.code===1){near=false;pos=null;put('near',near);put('pos',pos);draw();say("Position refusée. Autorise la localisation pour ce site dans ton navigateur, puis touche à nouveau « Les plus proches ».")}else say(pos?'Position introuvable : classement selon la dernière connue.':'Position introuvable pour le moment. Vérifie que la localisation est activée.')};
-  if(!navigator.geolocation)return fail();if(!pos)say('Recherche de ta position…');
-  navigator.geolocation.getCurrentPosition(p=>{if(!near)return;const n={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)},same=pos&&n.lat===pos.lat&&n.lon===pos.lon;pos=n;put('pos',pos);say('');if(!same)draw()},fail,{maximumAge:6e5,timeout:15000})}
+function locate(){ // suit la position tant que l'appli est à l'écran
+  if(!navigator.geolocation||watch!=null)return;const order=()=>sorted().map(s=>s.id).join();
+  watch=navigator.geolocation.watchPosition(p=>{const old=order();pos={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};put('pos',pos);say('');if(order()!==old)draw()},
+    e=>{if(e.code!==1)return;const had=pos;pos=null;put('pos',pos);unwatch();if(had)draw();say('Localisation refusée : tes spots restent dans leur ordre d\'ajout. Pour les classer par proximité, autorise la localisation de ce site dans ton navigateur.')},{maximumAge:6e5,timeout:30000})}
+const unwatch=()=>{if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null};
 const card=(s,ds)=>`<section class="sp" data-sp="${esc(s.id)}"><header><div><h2>${esc(s.name)}</h2></div><button class="ghost" data-s="${esc(s.id)}" aria-label="Régler ${esc(s.name)}">Régler</button></header>${D[s.id]?'':`<p class="hint">${trouble?'Prévisions indisponibles pour ce spot.':'Chargement du vent…'}</p>`}<div class="row" ${D[s.id]?'':'hidden'}>${ds.map((q,i)=>{const j=judge(s,q);return j?`<button class="${j.go?'ok':''}" data-d="${i}" aria-label="${esc(s.name)}, ${JOUR[new Date(q+'T12:00').getDay()]} : ${esc(j.why)}, ${j.go?`${r0(j.w)} nœuds de ${dir(j.d)} en moyenne, rafales ${r0(j.g)}, `:''}${mm(j.rain)}">${bars(j)}</button>`:`<button data-d="${i}" aria-label="Pas de prévision">–</button>`}).join('')}</div></section>`;
 function draw(){
-  $('near').setAttribute('aria-pressed',near);$('good').setAttribute('aria-pressed',good);$('tools').hidden=true;
+  $('good').setAttribute('aria-pressed',good);$('tools').hidden=true;
   const ds=dates();day=Math.min(day,Math.max(0,ds.length-1));
   $('fresh').textContent=at?'Mis à jour le '+new Date(at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.':'';
   if(!spots.length){$('title').textContent='Ajoute ton premier spot';$('sub').textContent='';$('days').innerHTML='';$('list').innerHTML='<div id="empty">Ouvre « Carte » et touche ta plage.</div>';return}
-  if(!ds.length){$('title').textContent=trouble?'Prévisions indisponibles':'Chargement du vent…';$('sub').textContent='';$('days').innerHTML='';$('list').innerHTML=spots.map(s=>card(s,ds)).join('');return}
+  if(!ds.length){$('title').textContent=trouble?'Prévisions indisponibles':'Chargement du vent…';$('sub').textContent='';$('days').innerHTML='';$('list').innerHTML=sorted().map(s=>card(s,ds)).join('');return}
   $('week').style.setProperty('--d',ds.length);
   $('days').innerHTML=ds.map((q,i)=>{const o=new Date(q+'T12:00');return`<button data-d="${i}">${JOUR[o.getDay()]}<b>${o.getDate()}</b></button>`}).join('');
   $('tools').hidden=false;const S=shown(ds);
@@ -380,7 +381,6 @@ $('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';colo
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
-$('near').onclick=()=>{near=!near;put('near',near);if(!near){pos=null;put('pos',pos)}say('');draw();locate()};
 $('good').onclick=()=>{good=!good;put('good',good);draw()};
 $('modT').onclick=()=>{models=!models;put('models',models);showTable()};
 $('add').onclick=openMap;
@@ -396,7 +396,7 @@ let hits=[];$('fFind').onsubmit=async e=>{e.preventDefault();const q=$('q').valu
   if(m){if(Math.abs(m[1])>90||Math.abs(m[2])>180){$('hits').textContent='Ces coordonnées sont hors limites.';return}if(map){map.setView([+m[1],+m[2]],13);place(+m[1],+m[2])}return}
   $('sheet').scrollTop=0;$('hits').textContent='Recherche…';try{const r=await api('geocoding-api.open-meteo.com','search',{name:q,count:8,language:'fr'});hits=r.results||[];$('hits').innerHTML=hits.map((h,i)=>`<button data-h="${i}">${esc(h.name)}<br><small>${esc([h.admin2,h.admin1,h.country].filter(Boolean).join(', '))}</small></button>`).join('')||'Rien trouvé. Essaie la commune la plus proche, ou des coordonnées.'}catch{$('hits').textContent='Recherche injoignable ici. Tu peux coller des coordonnées, par exemple 42.91, 3.05.'}};
 $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(b){const h=hits[b.dataset.h];$('hits').innerHTML='';if(map){map.setView([h.latitude,h.longitude],13);$('tip').textContent='Touche maintenant la plage exacte.'}}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)locate();if(!document.hidden&&(!at||Date.now()-at>12e5))load()});
+document.addEventListener('visibilitychange',()=>{document.hidden?unwatch():locate();if(!document.hidden&&(!at||Date.now()-at>12e5))load()});
 if('serviceWorker'in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();locate();
 }
