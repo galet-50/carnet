@@ -126,9 +126,9 @@ let spots=get('spots',[
 {id:'d',name:'Wissant',lat:50.89,lon:1.66,sea:320}]),ex=!get('spots',null);
 let models=get('models',false),P=get('prefs',{min:13,max:32,kg:75,len:2,quiver:'7, 9, 12'}),D={},day=0,open=null,demo=false,at=null;
 // Prévision affichée : AROME, puis ARPEGE, puis GFS (CHAIN premiers modèles). Les suivants servent seulement à mesurer l'accord.
-// d (et dx) : taille de maille en degrés ; y0 : latitude de départ de la grille ; gap : marge sans terre, en mailles depuis le centre ; tol : part de terre tolérée ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
+// d (et dx) : taille de maille en degrés ; y0 : latitude de départ de la grille ; gap : demi-largeur examinée, en mailles ; tol : part de terre tolérée ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
 const MOD=[
-{id:'meteofrance_arome_france',n:'AROME',d:.025,gap:1,tol:0,far:25,box:[-12,37.5,16,55.4]},
+{id:'meteofrance_arome_france',n:'AROME',d:.025,gap:.5,tol:.2,far:25,box:[-12,37.5,16,55.4]},
 {id:'meteofrance_arpege_europe',n:'ARPEGE',d:.1,gap:.5,tol:.2,far:50,box:[-32,20,42,72]},
 {id:'gfs_seamless',n:'GFS',d:.11714935,dx:.1171875,y0:-89.9121261,gap:.5,tol:.2,far:60},
 {id:'icon_seamless',n:'ICON'},{id:'ecmwf_ifs025',n:'ECMWF'},{id:'ukmo_seamless',n:'UKMO'}],CHAIN=3;
@@ -156,7 +156,7 @@ function chain(h){
       W+=p;w+=p*v[0];if(v[1]!=null){G+=p;g+=p*v[1]}X+=p*Math.cos(v[2]*Math.PI/180);Y+=p*Math.sin(v[2]*Math.PI/180);if(p>top){top=p;src=k}}
     return W?{...x,w:w/W,g:G?g/G:null,d:(Math.atan2(Y,X)*180/Math.PI+360)%360,src}:{...x,w:null,g:null,d:0,src}})}
 const km=(a,b,c,d)=>Math.hypot((c-a)*111.2,(d-b)*111.2*Math.cos(a*Math.PI/180));
-// Pour chaque modèle, la maille la plus proche du spot, côté mer, sans terre dedans ou presque (AROME, plus fin : ni dans la moitié des voisines).
+// Pour chaque modèle, la maille la plus proche du spot, côté mer, sans terre dedans ou presque (au plus la part tol).
 // À défaut (détroit, baie), on resserre la marge, puis on prend la maille qui contient le moins de terre.
 const PT={};
 function seaPoints(s){
