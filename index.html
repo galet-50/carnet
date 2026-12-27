@@ -45,7 +45,8 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 #pMf{-webkit-text-security:disc}#pMfSay.bad{color:var(--gust);font-weight:600}#pMfSay.good{color:var(--ink);font-weight:600}
 #tNow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#tNow b{font:700 44px/1 "Barlow Condensed",sans-serif}#tNow i{font-style:normal;color:var(--gust)}#tNow svg{width:30px;height:30px}#tNow small{flex-basis:100%;font-size:15px;color:var(--soft)}
 #tPlot svg.pl{display:block;width:100%;height:auto;margin:14px 0 4px}#tPlot .g{stroke:var(--line)}#tPlot text{fill:var(--soft);font:500 13px Barlow,sans-serif}#tPlot polyline{fill:none;stroke:var(--gust);stroke-width:2;stroke-linejoin:round}#tPlot .gp{fill:var(--gust)}
-#tTab table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}#tTab th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}#tTab td,#tTab th{padding:7px 4px;border-bottom:1px solid var(--line)}#tTab td svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}#tTab td b{display:inline-block;min-width:36px;text-align:center;border-radius:4px;padding:1px 6px;color:var(--dark)}#tTab td b.inv{color:#fff}
+#tTab table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}#tTab th{text-align:start;font-weight:600;color:var(--soft);font-size:14px}#tTab td,#tTab th{padding:7px 4px;border-bottom:1px solid var(--line)}#tTab td svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}#tTab td b{display:inline-block;min-width:36px;text-align:center;border-radius:4px;padding:1px 6px;color:var(--dark)}#tTab td b.inv{color:#fff}#tTab{margin-top:8px}#tTab .hint{margin:12px 0}
+@media(min-height:560px){#dSta{overflow:hidden}#dSta[open]{display:flex;flex-direction:column}#dSta .pad{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0}#dSta .pad>*{flex:none}#dSta #tTab{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}#tTab th{position:sticky;top:0;background:var(--bg)}}
 .sta{display:grid!important;place-items:center;align-content:center;width:38px!important;height:38px!important;margin:-19px 0 0 -19px!important;background:var(--sea);color:#fff;border:2px solid #fff;border-radius:9px;font:700 16px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 5px #0008}.sta svg{width:14px;height:14px}
 #lay{position:absolute;z-index:2;left:10px;top:66px;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px #0a273055}#lay button{background:var(--bg);border-radius:0;padding:0 11px;font-weight:600}#lay [aria-pressed=true]{background:var(--sea);color:#fff}
 #plus{position:absolute;z-index:2;right:10px;top:120px;background:var(--coral);color:var(--dark);padding:0 14px;box-shadow:0 2px 8px #0a273055;font-weight:600}#plus[aria-pressed=true]{background:var(--sea);color:#fff}
@@ -126,7 +127,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <form id="fAdd" hidden><div class="two"><label>Nom du spot<input id="nName" maxlength="60" required></label><label>Mer vers<select id="nSea"></select></label></div><div class="acts"><button class="main">Ajouter ce spot</button><button type="button" class="ghost" id="nNo">Annuler</button></div></form></div></div></dialog>
 
 <dialog id="dSta" aria-labelledby="tName"><div class="bar"><h2 id="tName"></h2><button data-close>Fermer</button></div>
-<div class="pad"><div id="tNow"></div><p id="tSum" style="margin:10px 0 0"></p><div id="tPlot"></div><p class="hint" id="tSay" role="status"></p><div id="tTab"></div></div></dialog>
+<div class="pad"><div id="tNow"></div><p id="tSum" style="margin:10px 0 0"></p><div id="tPlot"></div><p class="hint" id="tSay" role="status"></p><div id="tTab" tabindex="0" role="region" aria-label="Liste des relevés"></div></div></dialog>
 
 <dialog id="dSet" aria-labelledby="pT"><div class="bar"><h2 id="pT">Réglages</h2><button data-close>Fermer</button></div><div class="pad"><form id="fSet">
 <div class="two"><label>Vent établi mini (nœuds)<input id="pMin" type="number" min="5" max="30" required></label><label>Vent établi maxi (nœuds)<input id="pMax" type="number" min="10" max="60" required></label></div>
@@ -135,7 +136,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 15 h 37</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 15 h 46</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -412,33 +413,34 @@ async function history(x){const me=++hiRun,on=()=>me===hiRun&&sid===x.id&&$('dSt
     if(on()){hiBusy=bad;showStation(x)}return}
   if(!get('mfkey','')||mfBad)return;
   const last=Math.floor(Date.now()/STEP)*STEP,todo=[];for(let t=last;t>last-SPAN;t-=STEP)if(!HI[x.id]?.[t]&&!none[x.id+t])todo.push(t);
-  todo.sort((a,b)=>a/STEP%2-b/STEP%2||b-a); // un relevé sur deux d'abord : la courbe couvre vite les 4 heures
-  const all=todo.length;let done=0,err='';const say=()=>{if(on()){hiBusy=`Chargement des relevés : ${done} sur ${all}…`;showStation(x)}};if(!all)return;say();
+  // Un relevé toutes les 24 min d'abord (10 demandes pour toute la courbe), puis toutes les 12 min, puis tous. Le détail laisse de la place dans le quota pour les autres stations.
+  const lev=t=>{const n=(last-t)/STEP;return n%4===0?0:n%2===0?1:2},room=[38,30,20];todo.sort((a,b)=>lev(a)-lev(b)||b-a);
+  const all=todo.length;let done=0,err='';const say=()=>{if(on()){hiBusy='Chargement des relevés…';showStation(x)}};if(!all)return;say();
   await Promise.all([...Array(3)].map(async()=>{while(todo.length&&!err&&on()){
-    if(!slot(30)){const u=Math.max(mfWait,(hitsMf.at(-30)||0)+6e4);if(on()){hiBusy=`${done} relevés reçus sur ${all}. Météo-France limite le nombre de demandes : la suite arrive dans ${Math.max(2,Math.ceil((u-Date.now())/1000))} secondes.`;showStation(x)}await new Promise(r=>setTimeout(r,2000));continue}
+    const max=room[lev(todo[0])];if(!slot(max)){const u=Math.max(mfWait,(hitsMf.at(-max)||0)+6e4);if(on()){hiBusy=`${lev(todo[0])===2?'Encore quelques relevés à ajouter':'Météo-France limite le nombre de demandes'} : la suite dans ${Math.max(2,Math.ceil((u-Date.now())/1000))} s.`;showStation(x)}await new Promise(r=>setTimeout(r,2000));continue}
     const t=todo.shift();try{const o=await tryMf(x.id,new Date(t).toISOString().slice(0,19)+'Z');remember(x.id,o);if(o.t!==t||o.w==null)if(Date.now()-t>18e5)none[x.id+t]=1}
     catch(e){if(e.code===404){if(Date.now()-t>18e5)none[x.id+t]=1}else if(e.code===429){todo.unshift(t);done--}else{mfFail(e);err=mfBad?MFSAY[mfBad]:mfSoft}}
-    done++;if(done%5===0)say()}}));
+    done++;if(done%5===0){put('hist',HI);say()}}}));
   put('hist',HI);if(on()){hiBusy=err;showStation(x)}}
 const none={}; // instants sans relevé à cette station
-function station(id){const x=ST.find(s=>s.id===id);if(!x)return;sid=id;if(!$('dSta').open)$('dSta').showModal();$('dSta').scrollTop=0;history(x)}
+function station(id){const x=ST.find(s=>s.id===id);if(!x)return;sid=id;if(!$('dSta').open)$('dSta').showModal();$('dSta').scrollTop=0;history(x);$('tTab').scrollTop=0}
 function showStation(x){
   const now=Date.now(),R=Object.entries(HI[x.id]||{}).map(([t,v])=>({t:+t,w:v[0],g:v[1],d:v[2]})).filter(o=>o.t>=now-SPAN-6e4).sort((a,b)=>a.t-b.t),o=R.at(-1),near=spots.map(s=>({s,km:km(s.lat,s.lon,x.lat,x.lon)})).sort((a,b)=>a.km-b.km)[0];
   $('tName').textContent=x.name;const by=`${x.mf?'Météo-France':'OpenWindMap'}${near?`, à ${Math.max(1,Math.round(near.km))} km de ${esc(near.s.name)}`:''}`;
   $('tNow').innerHTML=recent(o)?`<b>${r0(o.w)}${o.g==null?'':`<i> / ${r0(o.g)}</i>`} nds</b>${o.d==null?'':`${arrow(o.d)}<span>de ${dir(o.d)}</span>`}<small>Vent moyen${o.g==null?'':', puis rafales'}, relevé de ${hm(o.t)}. ${by}</small>`:`<small>${hiBusy&&!R.length?'':'Pas de relevé depuis 30 minutes. '}${by}</small>`;
   const G=R.filter(o=>o.g!=null),top=G.length?G.reduce((a,b)=>b.g>a.g?b:a):null;
   $('tSum').textContent=R.length>1?`Sur ${hm(R[0].t)} – ${hm(o.t)} : vent moyen ${r0(avg(R.map(o=>o.w)))} nœuds${top?`, plus forte rafale ${r0(top.g)} nœuds à ${hm(top.t)}`:''}.`:'';
-  $('tSay').textContent=hiBusy||(x.mf&&!get('mfkey','')?'Ajoute ta clé Météo-France dans « Réglages » pour voir les relevés de cette station.':x.mf&&mfBad?MFSAY[mfBad]:R.length?`Barres : vent moyen. Ligne rouge : rafales. Un relevé toutes les ${x.mf?6:4} minutes environ ; un trou signale un relevé manquant.`:'Aucun relevé de vent ces 4 dernières heures.');
+  $('tSay').textContent=hiBusy||(x.mf&&!get('mfkey','')?'Ajoute ta clé Météo-France dans « Réglages » pour voir les relevés de cette station.':x.mf&&mfBad?MFSAY[mfBad]:R.length?'':'Aucun relevé de vent ces 4 dernières heures.');
   if(!R.length){$('tPlot').innerHTML=$('tTab').innerHTML='';return}
   // Graphique : le temps va de gauche (il y a 4 h) à droite (maintenant)
   const W=Math.max(300,Math.min(860,$('tPlot').clientWidth||328)),H=210,L=26,B=170,T=12,max=Math.max(20,Math.ceil(Math.max(...R.map(o=>Math.max(o.w,o.g??0)))/10)*10),X=t=>L+(t-(now-SPAN))/SPAN*(W-L-6),Y=v=>B-v/max*(B-T),
-    gaps=R.slice(1).map((o,i)=>o.t-R[i].t).sort((a,b)=>a-b),st=Math.min(STEP,Math.max(12e4,gaps[gaps.length>>1]||STEP)),bw=Math.max(2,(W-L-6)*st/SPAN-1.5),seg=[];
-  for(const o of R){if(o.g==null)continue;const l=seg.at(-1);if(l&&o.t-l.at(-1).t<st*2.6)l.push(o);else seg.push([o])}
+    gaps=R.slice(1).map((o,i)=>o.t-R[i].t).sort((a,b)=>a-b),st=Math.min(STEP,Math.max(12e4,gaps[gaps.length>>1]||STEP)),link=Math.max(STEP,Math.min(4*STEP,gaps[gaps.length>>1]||STEP))*2.6,bw=Math.max(2,(W-L-6)*st/SPAN-1.5),seg=[];
+  for(const o of R){if(o.g==null)continue;const l=seg.at(-1);if(l&&o.t-l.at(-1).t<link)l.push(o);else seg.push([o])}
   let ar='',la=0;for(const o of R)if(o.d!=null&&o.t-la>=SPAN/Math.floor(W/34)){la=o.t;ar+=`<g transform="translate(${(X(o.t)-7).toFixed(1)} 174) scale(.58)"><path transform="rotate(${Math.round(o.d+180)} 12 12)" d="M12 1 20 21 12 16 4 21Z" fill="currentColor"/></g>`}
   let ti='';for(let t=Math.ceil((now-SPAN)/36e5)*36e5;t<=now;t+=36e5)ti+=`<text x="${Math.min(W-16,Math.max(L+10,X(t))).toFixed(1)}" y="206" text-anchor="middle">${new Date(t).getHours()} h</text>`;
   $('tPlot').innerHTML=`<svg class="pl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vent et rafales mesurés sur 4 heures, en nœuds"><g>${[...Array(max/10+1)].map((_,i)=>`<line class="g" x1="${L}" x2="${W-4}" y1="${Y(i*10)}" y2="${Y(i*10)}"/><text x="${L-6}" y="${Y(i*10)+4}" text-anchor="end">${i*10}</text>`).join('')}</g>${R.map(o=>`<rect x="${(X(o.t)-bw/2).toFixed(1)}" y="${Y(o.w).toFixed(1)}" width="${bw.toFixed(1)}" height="${(B-Y(o.w)).toFixed(1)}" fill="${sc(o.w)[1]}"/>`).join('')}${seg.map(l=>l.length>1?`<polyline points="${l.map(o=>X(o.t).toFixed(1)+','+Y(o.g).toFixed(1)).join(' ')}"/>`:`<circle class="gp" cx="${X(l[0].t).toFixed(1)}" cy="${Y(l[0].g).toFixed(1)}" r="2"/>`).join('')}${ar}${ti}</svg>`;
   const cell=v=>v==null?'–':`<b class="${sc(v)[2]?'inv':''}" style="background:${sc(v)[1]}">${r0(v)}</b>`;
-  $('tTab').innerHTML=`<table><thead><tr><th>Heure</th><th>Vent</th><th>Rafales</th><th>Direction</th></tr></thead><tbody>${[...R].reverse().map(o=>`<tr><td>${hm(o.t)}</td><td>${cell(o.w)}</td><td>${cell(o.g)}</td><td>${o.d==null?'–':arrow(o.d)+dir(o.d)}</td></tr>`).join('')}</tbody></table>`}
+  $('tTab').innerHTML=`<table><thead><tr><th>Heure</th><th>Vent</th><th>Rafales</th><th>Direction</th></tr></thead><tbody>${[...R].reverse().map(o=>`<tr><td>${hm(o.t)}</td><td>${cell(o.w)}</td><td>${cell(o.g)}</td><td>${o.d==null?'–':arrow(o.d)+dir(o.d)}</td></tr>`).join('')}</tbody></table><p class="hint">Graphique : barres pour le vent moyen, ligne rouge pour les rafales. Un relevé toutes les ${x.mf?6:4} minutes environ ; un trou signale un relevé manquant.</p>`}
 // Stations proches de chaque spot : la première qui a un relevé récent sert sur l'accueil, les trois plus proches sont sur la carte
 const around=s=>ST.map(x=>({x,km:km(s.lat,s.lon,x.lat,x.lon)})).filter(c=>c.km<=FAR).sort((a,b)=>a.km-b.km);
 async function measure(){if(!spots.length)return;await loadStations();const key=get('mfkey',''),list=[...spots],me=++meRun,chips=()=>document.querySelectorAll('[data-ob]').forEach(e=>e.innerHTML=chip(e.dataset.ob));
@@ -551,7 +553,7 @@ let hits=[];$('fFind').onsubmit=async e=>{e.preventDefault();const q=$('q').valu
   if(m){if(Math.abs(m[1])>90||Math.abs(m[2])>180){$('hits').textContent='Ces coordonnées sont hors limites.';return}if(map){map.setView([+m[1],+m[2]],13);addMode(true);place(+m[1],+m[2])}return}
   $('sheet').scrollTop=0;$('hits').textContent='Recherche…';try{const r=await api('geocoding-api.open-meteo.com','search',{name:q,count:8,language:'fr'});hits=r.results||[];$('hits').innerHTML=hits.map((h,i)=>`<button data-h="${i}">${esc(h.name)}<br><small>${esc([h.admin2,h.admin1,h.country].filter(Boolean).join(', '))}</small></button>`).join('')||'Rien trouvé. Essaie la commune la plus proche, ou des coordonnées.'}catch{$('hits').textContent='Recherche injoignable ici. Tu peux coller des coordonnées, par exemple 42.91, 3.05.'}};
 $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(b){const h=hits[b.dataset.h];$('hits').innerHTML='';if(map){map.setView([h.latitude,h.longitude],13);addMode(false);$('tip').textContent='Pour ajouter un spot ici, touche « + Ajouter un spot », puis la plage exacte.'}}};
-document.addEventListener('visibilitychange',()=>{document.hidden?unwatch():(locate(),measure());if(!document.hidden&&(!at||Date.now()-at>12e5))load()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)put('hist',HI);document.hidden?unwatch():(locate(),measure());if(!document.hidden&&(!at||Date.now()-at>12e5))load()});
 if('serviceWorker'in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();locate();measure();setInterval(()=>document.hidden||measure(),36e4);
 // Page de station ouverte : relevés suivants chaque minute
