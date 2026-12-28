@@ -104,7 +104,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <h1 id="title">Chargement du vent…</h1><p id="sub"></p></header>
 <div id="note" role="status" hidden></div>
 <section id="week" aria-label="Tes spots sur 7 jours"><nav id="days" aria-label="Jour"></nav><div id="tools" hidden><button id="good" type="button" class="ghost">Navigables</button><p id="geo" role="status" hidden></p><p id="mfNo" role="status" hidden></p></div><main id="list"></main><div id="key"><b>Vent établi, en nœuds</b><div class="scale" id="scale"></div><p class="hint">Une barre par heure. En couleur : direction du vent, hauteur d'eau, moment (jour ou nuit) et pluie (0,2 mm par heure au plus) bons pour ce spot. En gris : au moins un des quatre ne va pas. Trait vert sous les barres : heures où tous tes critères sont réunis. En haut : vent établi moyen, puis rafales moyennes, sur ces heures. Ligne rouge : rafales. Traits bleus : pluie. Fond assombri : nuit. Flèches : sens dans lequel souffle le vent. Touche une journée pour le détail.</p></div></section>
-<footer><span id="fresh"></span> Prévisions heure par heure. Près des côtes françaises : AROME, ARPEGE et GFS combinés, puis corrigés d'après des mesures de Météo-France. Ailleurs : AROME, puis ARPEGE, puis GFS, pris au large (ou au spot par vent de terre). ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Vent mesuré : Météo-France et <a href="https://www.openwindmap.org">© les contributeurs du réseau OpenWindMap</a>. Marée : calculée d'après les relevés des marégraphes du <a href="https://data.shom.fr">Shom</a> (licence ouverte), hors effet de la météo. Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
+<footer><span id="fresh"></span> Prévisions heure par heure. AROME 1,3 km, puis ARPEGE, puis GFS, lus un peu au large de la côte vue par chaque modèle, comme le CS+ de Windguru. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Vent mesuré : Météo-France et <a href="https://www.openwindmap.org">© les contributeurs du réseau OpenWindMap</a>. Marée : calculée d'après les relevés des marégraphes du <a href="https://data.shom.fr">Shom</a> (licence ouverte), hors effet de la météo. Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
@@ -138,7 +138,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 27 décembre, 22 h 17</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 28 décembre, 1 h 01</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -153,10 +153,12 @@ let spots=get('spots',[
 {id:'c',name:'La Torche',lat:47.84,lon:-4.35,sea:250},
 {id:'d',name:'Wissant',lat:50.89,lon:1.66,sea:320}]),ex=!get('spots',null);
 let models=get('models',false),P=get('prefs',{min:15,max:30,gust:42,v:2,kg:75,len:2,quiver:'7, 9, 12'}),D={},day=0,open=null,at=null;
+// Choix de Clém du 28/12/2026 : même méthode que le CS+ de Windguru, pour tous les spots. Mettre CSP à false rétablit le calcul commun (COM) ou les réglages par station (STATIONS).
+const CSP=true;
 // Prévision affichée : AROME, puis ARPEGE, puis GFS (CHAIN premiers modèles). Les suivants servent seulement à mesurer l'accord.
 // d (et dx) : taille de maille en degrés ; y0 : latitude de départ de la grille ; gap : demi-largeur examinée, en mailles ; tol : part de terre tolérée ; far : distance maximale au spot en km ; box : domaine couvert [ouest, sud, est, nord].
 const MOD=[
-{id:'meteofrance_arome_france',n:'AROME',d:.025,gap:.5,tol:.2,far:25,box:[-12,37.5,16,55.4]},
+{id:CSP?'meteofrance_arome_france_hd':'meteofrance_arome_france',n:'AROME',d:.025,gap:.5,tol:.2,far:25,box:[-12,37.5,16,55.4]},
 {id:'meteofrance_arpege_europe',n:'ARPEGE',d:.1,gap:.5,tol:.2,far:50,box:[-32,20,42,72]},
 {id:'gfs_seamless',n:'GFS',d:.11714935,dx:.1171875,y0:-89.9121261,gap:.5,tol:.2,far:60},
 {id:'icon_seamless',n:'ICON'},{id:'ecmwf_ifs025',n:'ECMWF'},{id:'ukmo_seamless',n:'UKMO'}],CHAIN=3;
@@ -213,6 +215,42 @@ function seaPoints(s){
     C.sort((x,y)=>x.km-y.km);
     if(!near)return C.find(x=>x.km>=M.d*111.2*1.3)||C.at(-1);
     return C.find(x=>land(x.lat,x.lon,M.d*M.gap)<=49*M.tol)||C.find(x=>!land(x.lat,x.lon,M.d/2))||C.map(x=>({...x,n:land(x.lat,x.lon,M.d/2)})).sort((x,y)=>x.n-y.n||x.km-y.km)[0]||{lat:s.lat,lon:s.lon,km:0}})}
+// Méthode CS+ (décrite dans l'aide de Windguru) : on cherche la côte telle que le modèle la voit (moitié terre, moitié mer entre ses mailles), on prend son point le plus proche du spot,
+// puis on lit le vent une demi-maille plus loin, vers le large. L'orientation de la plage vient donc de la carte du modèle, pas du réglage du spot.
+// res : taille de maille en km ; reach : distance maximale entre le spot et cette côte, en km. Au-delà, vent lu au spot même.
+const CS=[{res:1.3,reach:3.9},{res:11,reach:16.5},{res:13,reach:19.5}];
+// Position des spots de Windguru, déduite de ses chiffres du 28/12/2026 : les spots à moins de km la reprennent, pour donner les mêmes valeurs.
+const WG=[{lat:49.65,lon:-1.598,km:3},{lat:49.679,lon:-1.745,km:2}];
+const mask=k=>{const M=self.MASKS[k];if(M.m)return M;const m=new Uint8Array(M.ny*M.nx),A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',V={};[...A].forEach((c,i)=>V[c]=i);
+  let p=0,v=0,n=0,b=0;for(const c of M.s){const x=V[c];n|=(x&31)<<b;if(x&32){b+=5;continue}if(v)m.fill(1,p,p+n);p+=n;v^=1;n=b=0}M.m=m;return M};
+function csPoints(s){
+  const key=['cs',s.lat,s.lon].join();if(PT[key])return PT[key];
+  const ref=WG.map(w=>({...w,D:km(s.lat,s.lon,w.lat,w.lon)})).filter(w=>w.D<=w.km).sort((a,b)=>a.D-b.D)[0]||s,la0=ref.lat,lo0=ref.lon,cs=Math.cos(la0*Math.PI/180);let coastal=true;
+  return PT[key]=CS.map(({res,reach},k)=>{
+    const box=MOD[k].box;if(box&&!(lo0>box[0]&&lo0<box[2]&&la0>box[1]&&la0<box[3]))return null;
+    const M=mask(k),fj=la=>(la-M.y0)/M.dy,fi=lo=>(lo-M.x0)/M.dx,cell=(j,i)=>M.m[Math.max(0,Math.min(M.ny-1,j))*M.nx+(i%M.nx+M.nx)%M.nx];
+    // part de terre à x km à l'est et y km au nord du spot, interpolée entre les quatre mailles voisines
+    const land=(x,y)=>{const a=fj(la0+y/111.2),b=fi(lo0+x/111.2/cs),j=Math.floor(a),i=Math.floor(b),u=a-j,v=b-i;return cell(j,i)*(1-u)*(1-v)+cell(j,i+1)*(1-u)*v+cell(j+1,i)*u*(1-v)+cell(j+1,i+1)*u*v};
+    let x=0,y=0;const here=land(0,0)>=.5;
+    if(coastal){
+      const n=121,d=reach/n,w=2*n+1,T=new Uint8Array(w*w);let best=reach,px=null,py;
+      for(let j=0;j<w;j++)for(let i=0;i<w;i++)T[j*w+i]=land((i-n)*d,(j-n)*d)>=.5;
+      for(let j=0;j<w-1;j++)for(let i=0;i<w-1;i++)if(T[j*w+i]!==T[j*w+w+i]||T[j*w+i]!==T[j*w+i+1]){const D=Math.hypot(i-n,j-n)*d;if(D<best){best=D;px=(i-n)*d;py=(j-n)*d}}
+      if(px==null){if(!k)coastal=false}
+      else if(here||best<res/2){ // un spot déjà assez au large pour le modèle reste où il est
+        let u=here?px:-px,v=here?py:-py,L=Math.hypot(u,v);
+        if(L<=.15*res){const e=res/4;u=land(px-e,py)-land(px+e,py);v=land(px,py-e)-land(px,py+e);L=Math.hypot(u,v)||1}
+        x=px+u/L*res/2;y=py+v/L*res/2}}
+    const lat=la0+y/111.2,lon=lo0+x/111.2/cs,a=fj(lat),b=fi(lon),j=Math.floor(a),i=Math.floor(b),u=a-j,v=b-i;
+    const c=[[j,i,(1-u)*(1-v)],[j,i+1,(1-u)*v],[j+1,i,u*(1-v)],[j+1,i+1,u*v]].filter(q=>q[2]>.01),W=c.reduce((t,q)=>t+q[2],0);
+    return{lat:+lat.toFixed(5),lon:+lon.toFixed(5),km:km(s.lat,s.lon,lat,lon),dir:(Math.atan2((lon-s.lon)*cs,lat-s.lat)*180/Math.PI+360)%360,
+      c:c.map(q=>({lat:+(M.y0+q[0]*M.dy).toFixed(5),lon:+(((M.x0+q[1]*M.dx+540)%360)-180).toFixed(5),p:q[2]/W}))}})}
+// Rafales jamais sous le vent : Open-Meteo peut servir le vent et les rafales GFS de deux passages différents.
+// Vent en un point situé entre des mailles : moyenne des mailles selon leur part, composantes ouest-est et sud-nord séparées
+function mix(c,S){
+  const V=S.map(x=>x&&x.w.map((w,i)=>w==null||x.d[i]==null?null:[-w*Math.sin(x.d[i]*Math.PI/180),-w*Math.cos(x.d[i]*Math.PI/180)])),t=S[0]?.time;if(!t||S.some(x=>!x))return null;
+  const o={time:t,w:[],g:[],d:[]};t.forEach((_,i)=>{const sum=f=>S.reduce((a,x,n)=>{const z=f(x,n);return a==null||z==null?null:a+c[n].p*z},0),u=sum((x,n)=>V[n][i]&&V[n][i][0]),v=sum((x,n)=>V[n][i]&&V[n][i][1]);
+    o.w.push(u==null?null:Math.hypot(u,v));o.d.push(u==null?null:(Math.atan2(-u,-v)*180/Math.PI+360)%360);const g=sum(x=>x.g?.[i]);o.g.push(g==null||u==null?g:Math.max(g,Math.hypot(u,v)))});return o}
 // Correction calée sur les mesures de Cherbourg-Homet (25/09 au 27/12/2026, environ 2 000 heures ; méthode et scripts : comparatif-homet).
 // Pour les spots à moins de km de lat/lon : mailles fixes pts, poids w par modèle, et par modèle [vent, rafales] = 10 coefficients selon la direction du vent.
 // west : part ajoutée par vent d'ouest, où Collignon reçoit un peu plus de vent que le Homet ; nulle au nord, à l'est et au sud.
@@ -254,7 +292,7 @@ const COM={w:[3,2,1],com:true,c:[[[1.118,-.149,-.317,.19,.112,.393,.049,.069,.11
 const ZONE=[[42.92,3.06],[43.51,4.69],[43.44,5.21],[43.33,5.05],[49.33,-0.43],[46.18,-1.19],[45.63,-0.97],[46.24,-1.56],[46.05,-1.41],[41.92,8.79],[42.53,8.79],[41.51,9.1],[42.54,9.49],[41.59,9.36],[41.92,9.4],[48.86,-3.0],[48.83,-3.47],[48.64,-2.25],[48.68,-4.33],[47.85,-3.98],[48.75,-4.01],[47.8,-4.37],[48.55,-4.66],[48.33,-4.77],[47.92,-4.38],[48.66,-4.08],[47.84,-3.87],[43.49,4.14],[44.63,-1.25],[45.21,-0.78],[45.03,-0.47],[45.38,-1.12],[43.58,3.96],[44.43,-1.25],[43.63,-1.45],[47.31,-2.15],[47.23,-2.3],[49.73,-1.94],[49.66,-1.63],[49.7,-1.27],[49.11,-1.61],[48.83,-1.61],[48.86,-1.57],[49.4,-1.17],[49.57,-1.27],[47.29,-3.22],[47.33,-3.2],[47.48,-3.1],[47.6,-2.71],[51.06,2.34],[50.87,1.58],[50.51,1.62],[43.39,-1.69],[49.93,1.09],[50.19,1.52],[43.42,6.74],[43.1,6.15],[43.11,5.9],[46.48,-1.73],[46.35,-1.33],[46.69,-2.33],[46.72,-2.39],[47.0,-2.26],[43.56,6.95],[43.65,7.21]];
 // Choix du 27/12/2026 : le même calcul commun partout. Mettre STATIONS à true rétablit Collignon calé sur le Homet et les réglages par station.
 const STATIONS=false;
-const calOf=s=>STATIONS&&CAL.find(c=>km(s.lat,s.lon,c.lat,c.lon)<=c.km)||(ZONE.some(z=>km(s.lat,s.lon,z[0],z[1])<=75)?COM:undefined);
+const calOf=s=>CSP?undefined:STATIONS&&CAL.find(c=>km(s.lat,s.lon,c.lat,c.lon)<=c.km)||(ZONE.some(z=>km(s.lat,s.lon,z[0],z[1])<=75)?COM:undefined);
 // Calcul commun pour le modèle k : v au large, l au spot
 function common(s,k,v,l){
   if(!v)return v;l=l||v;const a=(v[2]-s.sea)*Math.PI/180,H=[1,Math.cos(a),Math.sin(a),Math.cos(2*a),Math.sin(2*a)];
@@ -270,7 +308,7 @@ function norm(s,w,m,R,L,pts){
   const at=R.map(r=>new Map((r?.time||[]).map((t,i)=>[t,i])));
   return{off:o,pts,sun:Object.fromEntries(w.daily.time.map((t,i)=>[t,[w.daily.sunrise[i],w.daily.sunset[i]]])),
   h:chain(H.time.map((t,i)=>{const g=new Date(Date.parse(t+'Z')-o*1000).toISOString().slice(0,16);
-    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);if(cal&&k<CHAIN)return cal.com?common(s,k,sea,val(L[k])):calib(cal,k,sea);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}),cal)}}
+    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);if(CSP)return sea;if(cal&&k<CHAIN)return cal.com?common(s,k,sea,val(L[k])):calib(cal,k,sea);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}),cal)}}
 // Appel au service météo, avec un second essai si la connexion ou le service flanche. L'erreur garde sa cause (why) pour l'expliquer.
 async function api(host,path,q){for(let k=0;;k++){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);let bad;
   try{const r=await fetch(`https://${host}/v1/${path}?`+new URLSearchParams(q),{signal:c.signal});if(r.ok)return await r.json();
@@ -280,7 +318,7 @@ async function api(host,path,q){for(let k=0;;k++){const c=new AbortController(),
   if(!bad.again||k)throw bad;await new Promise(r=>setTimeout(r,1500))}}
 const WHY={'hors ligne':'ton appareil est hors connexion',lent:'le service météo met trop de temps à répondre',injoignable:'le service météo est injoignable depuis ta connexion',minute:'trop de demandes en une minute, réessaie dans une minute',heure:"trop de demandes en une heure depuis ta connexion, réessaie dans une heure",jour:"le nombre de demandes gratuites par jour est dépassé pour ta connexion, réessaie demain ou passe du wifi à la 4G"};
 let run=0;
-const spotKey=s=>[s.lat,s.lon,s.sea,...calOf(s)?[calOf(s).com?'commun1':'station1']:[]].join();
+const spotKey=s=>[s.lat,s.lon,s.sea,...CSP?['cs1']:calOf(s)?[calOf(s).com?'commun1':'station1']:[]].join();
 // Ne demande que les spots sans prévision récente (moins de 20 min), sauf si force. Un spot sans prévision reste vide : jamais de vent inventé.
 async function load(force){
   const old=get('cache2',null),me=++run;for(const s of spots){const c=D[s.id]||old?.D?.[s.id];if(c&&(!c.key||c.key===spotKey(s)))D[s.id]={...c,at:c.at??old?.at??0};else delete D[s.id]}
@@ -288,16 +326,18 @@ async function load(force){
   const list=spots.filter(s=>force||!D[s.id]?.key||Date.now()-D[s.id].at>12e5);if(!list.length){trouble=null;return tell()}
   const ll={latitude:list.map(s=>s.lat).join(),longitude:list.map(s=>s.lon).join(),timezone:'auto',forecast_days:7},arr=x=>Array.isArray(x)?x:[x];
   try{
-    let first=null;if(!self.COAST)await lib('coast.js');
-    const pts=list.map(seaPoints),F='api.open-meteo.com';
+    let first=null;if(CSP){if(!self.MASKS)await lib('masques.js')}else if(!self.COAST)await lib('coast.js');
+    const pts=list.map(CSP?csPoints:seaPoints),F='api.open-meteo.com';
     // Vent d'un modèle aux points voulus (null si le spot est hors du domaine) ; heures GMT, car le fuseau du large diffère de celui de la côte
     const wind=async(ids,P)=>{const ix=P.map((p,i)=>p?i:-1).filter(i=>i>=0),out=P.map(()=>ids.map(()=>null));if(!ix.length)return out;
       const A=arr(await api(F,'forecast',{latitude:ix.map(i=>P[i].lat).join(),longitude:ix.map(i=>P[i].lon).join(),hourly:'wind_speed_10m,wind_gusts_10m,wind_direction_10m',wind_speed_unit:'kn',models:ids.join(),timezone:'GMT',past_days:1,forecast_days:8,cell_selection:'nearest'}));
       ix.forEach((i,n)=>ids.forEach((id,k)=>{const H=A[n].hourly,f=ids.length>1?'_'+id:'';out[i][k]={time:H.time,w:H['wind_speed_10m'+f]||[],g:H['wind_gusts_10m'+f],d:H['wind_direction_10m'+f]||[]}}));return out};
+    // CS+ : jusqu'à quatre mailles autour de chaque point, demandées en une fois
+    const windCs=async(id,P)=>{const A=[],ix=P.map(p=>(p?.c||[]).map(q=>A.push(q)-1)),r=A.length?await wind([id],A):[];return P.map((p,i)=>[p?mix(p.c,ix[i].map(n=>r[n][0])):null])};
     // points au large d'abord, puis les spots eux-mêmes
-    const both=f=>[...pts.map(f),...list.map((s,i)=>f(pts[i])&&{lat:s.lat,lon:s.lon})],n=list.length,nil=[null,null,null],pick=i=>[...R.slice(0,CHAIN).map(x=>x?x[i][0]:null),...(R[CHAIN]?R[CHAIN][i]:nil)],soft=p=>p.catch(e=>{first??=e;return null}),wit=MOD.slice(CHAIN).map(x=>x.id);
+    const both=f=>[...pts.map(f),...CSP?[]:list.map((s,i)=>f(pts[i])&&{lat:s.lat,lon:s.lon})],n=list.length,nil=[null,null,null],pick=i=>[...R.slice(0,CHAIN).map(x=>x?.[i]?.[0]||null),...(R[CHAIN]?.[i]||nil)],soft=p=>p.catch(e=>{first??=e;return null}),wit=MOD.slice(CHAIN).map(x=>x.id);
     const [w,m,...R]=await Promise.all([api(F,'forecast',{...ll,hourly:'apparent_temperature,precipitation',daily:'sunrise,sunset'}),soft(api('marine-api.open-meteo.com','marine',{...ll,hourly:'wave_height,wave_period,sea_surface_temperature,sea_level_height_msl'})),
-      ...MOD.slice(0,CHAIN).map((M,k)=>soft(wind([M.id],both(p=>p[k])))),soft(wind(wit,both(p=>p[1]||p[2])))]);
+      ...MOD.slice(0,CHAIN).map((M,k)=>soft(CSP?windCs(M.id,pts.map(p=>p[k])).catch(e=>{if(k||e.why!=='code 400')throw e;return windCs('meteofrance_arome_france',pts.map(p=>p[k]))}):wind([M.id],both(p=>p[k])))),soft(wind(wit,both(p=>p[1]||p[2])))]);
     if(R.slice(0,CHAIN).every(x=>!x))throw first||Error('vent');
     if(me!==run)return;const W=arr(w),M=m?arr(m):[],now=Date.now();list.forEach((s,i)=>D[s.id]={...norm(s,W[i],M[i],pick(i),pick(i+n),pts[i]),at:now,key:spotKey(s)});
     tides();trouble=null;fresh();put('cache2',{D:Object.fromEntries(spots.filter(s=>D[s.id]).map(s=>[s.id,D[s.id]])),at})
@@ -422,7 +462,7 @@ function detail(id,form){
   $('sName').textContent=s.name;$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
   $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
-  const cal=calOf(s);$('sSrc').innerHTML=cal?`Vent corrigé d'après trois mois de mesures ${cal.com?'sur 30 stations côtières françaises, selon l\'angle entre le vent et la mer':`à la station ${esc(cal.n)}${cal.west?', un peu renforcé par vent d\'ouest':''}`}. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
+  const cal=calOf(s),card=a=>['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'][Math.round(a/45)%8];$('sSrc').innerHTML=CSP?`Vent lu en mer, selon la méthode CS+ de Windguru : ${(f.pts||[]).map((p,k)=>p&&`${MOD[k].n} ${p.km<.3?'au spot':`à ${p.km<10?n1(p.km):r0(p.km)} km au ${card(p.dir)}`.replace(/au (est|ouest)$/,"à l'$1")}`).filter(Boolean).join(', ')}.`:cal?`Vent corrigé d'après trois mois de mesures ${cal.com?'sur 30 stations côtières françaises, selon l\'angle entre le vent et la mer':`à la station ${esc(cal.n)}${cal.west?', un peu renforcé par vent d\'ouest':''}`}. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
   $('sSun').hidden=!j;$('sSun').innerHTML=j?sunSay(s,f,ds,q):'';if(j)$('sSun').querySelector('details').ontoggle=e=>sunOpen=e.target.open;
   $('sTide').innerHTML=j?tideSay(s,q):'';$('sTide').hidden=!$('sTide').innerHTML;
   const r=rule(s),td=T.filter(x=>x.t.startsWith(q)).map(x=>x.tide);$('eName').value=s.name;$('eWhen').value=r.when;$('eTmin').value=r.tmin??'';$('eTmax').value=r.tmax??'';$('eErr').textContent='';drawDirs(r.dirs);
