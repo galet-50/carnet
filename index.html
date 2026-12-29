@@ -42,6 +42,7 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 @media(max-width:640px){#seg{display:flex}#duo{grid-template-columns:minmax(0,1fr);margin-inline:0}#duo figcaption{display:none}#duo figure>div{border-radius:0}#duo figure>p{margin:0 16px}#duo[data-m=sat] #fSea,#duo[data-m=sat] ~ #seaKey,#duo:not([data-m=sat]) #fSat{display:none}}
 #seaKey{margin:0 16px 16px}.depth{display:flex;color:var(--dark);font-size:13px;font-weight:600;border-radius:6px;overflow:hidden;margin-bottom:6px}.depth span{flex:1;padding:4px 2px;text-align:center}
 .sp header div{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.ob{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;line-height:1.25}.ob:empty{display:none}.ob b{font:700 21px/1.2 "Barlow Condensed",sans-serif}.ob i{font-style:normal;color:var(--gust)}.ob svg{width:16px;height:16px}.ob small{font-size:13px;color:var(--soft)}.ob button{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;padding:0;text-align:start;line-height:1.25}.ob button span{color:var(--soft);font-size:20px;line-height:1}
+#sOb{padding:8px 16px 0}#sOb:not(:empty)::before{content:'En direct';font-size:15px;color:var(--soft);margin-right:4px}#sOb b{font-size:26px}#sOb svg{width:20px;height:20px}#sOb small{font-size:15px}#sViews{font-size:24px;margin:8px 16px 12px}
 #pMf{-webkit-text-security:disc}#pMfSay.bad{color:var(--gust);font-weight:600}#pMfSay.good{color:var(--ink);font-weight:600}
 #tNow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#tNow b{font:700 44px/1 "Barlow Condensed",sans-serif}#tNow i{font-style:normal;color:var(--gust)}#tNow svg{width:30px;height:30px}#tNow small{flex-basis:100%;font-size:15px;color:var(--soft)}
 #tPlot svg.pl{display:block;width:100%;height:auto;margin:14px 0 4px}#tPlot .g{stroke:var(--line)}#tPlot text{fill:var(--soft);font:500 13px Barlow,sans-serif}#tPlot polyline{fill:none;stroke:var(--gust);stroke-width:2;stroke-linejoin:round}#tPlot .gp{fill:var(--gust)}
@@ -107,9 +108,8 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <footer><span id="fresh"></span> Prévisions heure par heure. AROME 1,3 km, puis ARPEGE, puis GFS, lus un peu au large de la côte vue par chaque modèle, comme le CS+ de Windguru. ICON, ECMWF et UKMO servent à mesurer l'accord. Certains modèles sont interpolés à l'heure. Données <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Vent mesuré : Météo-France et <a href="https://www.openwindmap.org">© les contributeurs du réseau OpenWindMap</a>. Marée : calculée d'après les relevés des marégraphes du <a href="https://data.shom.fr">Shom</a> (licence ouverte), hors effet de la météo. Prévisions indicatives : vérifie toujours les conditions, la réglementation et les horaires de marée officiels avant d'aller à l'eau.</footer>
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
+<p class="ob" id="sOb"></p>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
-<div id="seg" role="group" aria-label="Vue du spot"><button type="button" class="ghost" data-m="sat">Satellite</button><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></div>
-<div id="duo" data-m="sat"><figure id="fSat"><figcaption>Satellite</figcaption><div id="view" role="img"></div><p class="hint" hidden></p></figure><figure id="fSea"><figcaption id="swap" role="group" aria-label="Carte du fond"><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></figcaption><div id="seabed" role="img"></div><p class="hint" hidden></p></figure></div><div id="seaKey" class="hint"></div>
 <div id="sSun" hidden></div><p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
 <div class="pad"><h3 id="sForm" style="font-size:24px;margin-bottom:12px">Régler ce spot</h3><form id="fSpot">
 <p class="hint">Le spot passe au vert quand ces conditions et tes limites de vent sont réunies assez longtemps. Une heure avec plus de 0,2 mm de pluie n'est jamais au vert. Les limites de vent sont communes à tous les spots, dans « Réglages ».</p>
@@ -120,7 +120,10 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Face à la mer, tu regardes vers<select id="eSea"></select></label>
 <div><b style="font-weight:600">Directions de vent acceptées</b><p class="hint">Touche un secteur pour l'accepter (vert) ou le refuser.</p><svg id="eDirs" viewBox="0 0 300 300" role="group" aria-label="Directions de vent acceptées"></svg><button type="button" class="ghost" id="eAuto">Tout sauf le vent de terre</button></div>
 <p class="hint" id="eErr" role="alert"></p>
-<div class="acts"><button class="main">Enregistrer</button><button type="button" class="ghost" id="eDel">Retirer ce spot</button></div></form></div></dialog>
+<div class="acts"><button class="main">Enregistrer</button><button type="button" class="ghost" id="eDel">Retirer ce spot</button></div></form></div>
+<h3 id="sViews">Photo et cartes</h3>
+<div id="seg" role="group" aria-label="Vue du spot"><button type="button" class="ghost" data-m="sat">Satellite</button><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></div>
+<div id="duo" data-m="sat"><figure id="fSat"><figcaption>Satellite</figcaption><div id="view" role="img"></div><p class="hint" hidden></p></figure><figure id="fSea"><figcaption id="swap" role="group" aria-label="Carte du fond"><button type="button" class="ghost" data-m="sea">Carte marine</button><button type="button" class="ghost" data-m="las">Relevé laser</button></figcaption><div id="seabed" role="img"></div><p class="hint" hidden></p></figure></div><div id="seaKey" class="hint"></div></dialog>
 
 <dialog id="dAdd" aria-labelledby="aT"><div class="bar"><h2 id="aT">Carte des spots</h2><button data-close>Fermer</button></div>
 <div id="mapbox"><form id="fFind"><input id="q" type="search" aria-label="Ville, plage ou coordonnées" placeholder="Ville, plage ou 42.91, 3.05" autocomplete="off" required><button class="main">Chercher</button></form><div id="hits" role="status"></div>
@@ -138,7 +141,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 28 décembre, 1 h 01</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 29 décembre, 22 h 02</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -459,7 +462,7 @@ const sunSay=(s,f,ds,q)=>`<p class="hint">Soleil, ${new Date(q+'T12:00').toLocal
 let sunOpen=false;
 function detail(id,form){
   const s=spots.find(x=>x.id===id),f=D[id]||{h:[]};if(!s)return;open=id;const ds=dates(),j=judge(s,ds[day]);
-  $('sName').textContent=s.name;$('sRose').innerHTML=j?rose(s,j.d):'';
+  $('sName').textContent=s.name;$('sOb').dataset.ob=id;$('sOb').innerHTML=chip(id);$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
   $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
   const cal=calOf(s),card=a=>['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'][Math.round(a/45)%8];$('sSrc').innerHTML=CSP?`Vent lu en mer, selon la méthode CS+ de Windguru : ${(f.pts||[]).map((p,k)=>p&&`${MOD[k].n} ${p.km<.3?'au spot':`à ${p.km<10?n1(p.km):r0(p.km)} km au ${card(p.dir)}`.replace(/au (est|ouest)$/,"à l'$1")}`).filter(Boolean).join(', ')}.`:cal?`Vent corrigé d'après trois mois de mesures ${cal.com?'sur 30 stations côtières françaises, selon l\'angle entre le vent et la mer':`à la station ${esc(cal.n)}${cal.west?', un peu renforcé par vent d\'ouest':''}`}. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
@@ -638,6 +641,7 @@ $('fAdd').onsubmit=async e=>{e.preventDefault();if(!pin)return;if(ex){spots=[];e
 $('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';color:#fff':''}">${i?i===SC.length-1?`${SC[i-1][0]+1}+`:`${SC[i-1][0]+1}–${s[0]}`:`0–${s[0]}`}</span>`).join('');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
+$('sOb').onclick=e=>{const b=e.target.closest('[data-st]');if(b)station(b.dataset.st)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)return station(b.dataset.st);if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
 $('good').onclick=()=>{good=!good;put('good',good);draw()};
 $('seg').onclick=$('swap').onclick=e=>{const b=e.target.closest('[data-m]'),s=spots.find(x=>x.id===open),d=$('duo').dataset;if(!b||!s||b.getAttribute('aria-pressed')==='true')return;
