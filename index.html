@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08222b);--ink:light-dark(#0a2730,#eaf5f4);--soft:light-dark(#4d666d,#a3bdc1);--calm:light-dark(#edf2f1,#12323c);--line:light-dark(#cfdcdb,#24505b);--sea:#0b4654;--coral:#ff5a45;--ok:#45cf83;--gust:light-dark(#b3123f,#ff93a8);--dark:#0a2730}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08222b);--ink:light-dark(#0a2730,#eaf5f4);--soft:light-dark(#4d666d,#a3bdc1);--calm:light-dark(#edf2f1,#12323c);--line:light-dark(#cfdcdb,#24505b);--nt:light-dark(#dfe8ea,#03151b);--sea:#0b4654;--coral:#ff5a45;--ok:#45cf83;--gust:light-dark(#b3123f,#ff93a8);--dark:#0a2730}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -55,7 +55,7 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 .sp{padding:16px 0 18px;border-top:1px solid var(--line)}.sp:first-child{border:0;padding-top:8px}
 .sp header{display:flex;gap:12px;align-items:center;margin-bottom:10px}.sp header div{flex:1}.sp h2{font-size:28px}
 .day.ok>.d{background:var(--ok);color:var(--dark)}
-.col .h.n{background:var(--sea);color:#fff}.col .h.y{background:var(--ok);color:var(--dark);font-weight:600}
+.col.nt{background:var(--nt)}.tide .nt{fill:var(--nt)}.col .h{flex-direction:column;line-height:1.1}.col .h .mo{width:10px;height:10px;margin-bottom:1px}.col .h.y{background:var(--ok);color:var(--dark);font-weight:600}
 .row [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}.row button:focus-visible{outline:3px solid var(--coral)}
 #sTide{margin:0 16px 18px;padding:12px 14px;border-radius:8px;background:var(--calm);font-size:16px}
 #key .hint{font-size:14px}#key b{font-weight:600;display:block;margin-bottom:6px}#key{padding-top:14px;border-top:1px solid var(--line);font-size:14px}
@@ -110,7 +110,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <p class="ob" id="sOb"></p>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
-<div id="sSun" hidden></div><p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
+<div id="sSun" hidden></div><p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><p class="hint" style="margin-bottom:10px">Heure en vert : tes conditions sont réunies. En corail : l'heure actuelle. Colonne sombre avec une lune : la nuit.</p><p class="hint" id="modH" style="margin-bottom:10px" hidden>Lignes Vent et Rafales : avec la méthode CS+. Lignes AROME à UKMO : vent moyen de chaque modèle au spot, sans CS+.</p><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
 <div class="pad"><h3 id="sForm" style="font-size:24px;margin-bottom:12px">Régler ce spot</h3><form id="fSpot">
 <p class="hint">Le spot passe au vert quand ces conditions et tes limites de vent sont réunies assez longtemps. Une heure avec plus de 0,2 mm de pluie n'est jamais au vert. Les limites de vent sont communes à tous les spots, dans « Réglages ».</p>
 <label>Nom<input id="eName" maxlength="60" required></label>
@@ -141,7 +141,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 29 décembre, 22 h 02</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 29 décembre, 22 h 32</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -244,10 +244,12 @@ function csPoints(s){
         let u=here?px:-px,v=here?py:-py,L=Math.hypot(u,v);
         if(L<=.15*res){const e=res/4;u=land(px-e,py)-land(px+e,py);v=land(px,py-e)-land(px,py+e);L=Math.hypot(u,v)||1}
         x=px+u/L*res/2;y=py+v/L*res/2}}
-    const lat=la0+y/111.2,lon=lo0+x/111.2/cs,a=fj(lat),b=fi(lon),j=Math.floor(a),i=Math.floor(b),u=a-j,v=b-i;
-    const c=[[j,i,(1-u)*(1-v)],[j,i+1,(1-u)*v],[j+1,i,u*(1-v)],[j+1,i+1,u*v]].filter(q=>q[2]>.01),W=c.reduce((t,q)=>t+q[2],0);
+    // mailles autour d'un point, avec leur part
+    const cells=(lat,lon)=>{const a=fj(lat),b=fi(lon),j=Math.floor(a),i=Math.floor(b),u=a-j,v=b-i,c=[[j,i,(1-u)*(1-v)],[j,i+1,(1-u)*v],[j+1,i,u*(1-v)],[j+1,i+1,u*v]].filter(q=>q[2]>.01),W=c.reduce((t,q)=>t+q[2],0);
+      return c.map(q=>({lat:+(M.y0+q[0]*M.dy).toFixed(5),lon:+(((M.x0+q[1]*M.dx+540)%360)-180).toFixed(5),p:q[2]/W}))},lat=la0+y/111.2,lon=lo0+x/111.2/cs;
+    // c : point CS+ ; raw : le spot lui-même, sans CS+ (même position de départ)
     return{lat:+lat.toFixed(5),lon:+lon.toFixed(5),km:km(s.lat,s.lon,lat,lon),dir:(Math.atan2((lon-s.lon)*cs,lat-s.lat)*180/Math.PI+360)%360,
-      c:c.map(q=>({lat:+(M.y0+q[0]*M.dy).toFixed(5),lon:+(((M.x0+q[1]*M.dx+540)%360)-180).toFixed(5),p:q[2]/W}))}})}
+      c:cells(lat,lon),raw:{lat:la0,lon:lo0,c:cells(la0,lo0)}}})}
 // Rafales jamais sous le vent : Open-Meteo peut servir le vent et les rafales GFS de deux passages différents.
 // Vent en un point situé entre des mailles : moyenne des mailles selon leur part, composantes ouest-est et sud-nord séparées
 function mix(c,S){
@@ -310,8 +312,10 @@ function norm(s,w,m,R,L,pts){
   const H=w.hourly,o=w.utc_offset_seconds,cal=calOf(s),M={};m?.hourly?.time.forEach((t,i)=>M[t]={wave:m.hourly.wave_height?.[i],per:m.hourly.wave_period?.[i],tide:m.hourly.sea_level_height_msl?.[i],sst:m.hourly.sea_surface_temperature?.[i]});
   const at=R.map(r=>new Map((r?.time||[]).map((t,i)=>[t,i])));
   return{off:o,pts,sun:Object.fromEntries(w.daily.time.map((t,i)=>[t,[w.daily.sunrise[i],w.daily.sunset[i]]])),
+  // m : vent de chaque modèle au point CS+, pour la prévision et l'accord ; b : vent moyen de chaque modèle au spot, sans CS+, pour le détail des modèles seulement
   h:chain(H.time.map((t,i)=>{const g=new Date(Date.parse(t+'Z')-o*1000).toISOString().slice(0,16);
-    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);if(CSP)return sea;if(cal&&k<CHAIN)return cal.com?common(s,k,sea,val(L[k])):calib(cal,k,sea);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}),cal)}}
+    return{t,m:R.map((r,k)=>{const n=at[k].get(g),val=z=>n==null||z?.w[n]==null||z.d[n]==null?null:[z.w[n],z.g?.[n]??null,z.d[n]],sea=val(r);if(CSP)return sea;if(cal&&k<CHAIN)return cal.com?common(s,k,sea,val(L[k])):calib(cal,k,sea);return sea&&off(s,sea[2])>110?val(L[k])||sea:sea}),
+      ...CSP&&{b:R.map((_,k)=>{const n=at[k].get(g),z=n==null?null:L[k]?.w[n];return z==null?null:Math.round(z*10)/10})},air:H.apparent_temperature?.[i],rain:H.precipitation?.[i+1],...M[t]}}),cal)}}
 // Appel au service météo, avec un second essai si la connexion ou le service flanche. L'erreur garde sa cause (why) pour l'expliquer.
 async function api(host,path,q){for(let k=0;;k++){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);let bad;
   try{const r=await fetch(`https://${host}/v1/${path}?`+new URLSearchParams(q),{signal:c.signal});if(r.ok)return await r.json();
@@ -326,7 +330,7 @@ const spotKey=s=>[s.lat,s.lon,s.sea,...CSP?['cs1']:calOf(s)?[calOf(s).com?'commu
 async function load(force){
   const old=get('cache2',null),me=++run;for(const s of spots){const c=D[s.id]||old?.D?.[s.id];if(c&&(!c.key||c.key===spotKey(s)))D[s.id]={...c,at:c.at??old?.at??0};else delete D[s.id]}
   if(!self.PORTS)await lib('maree.js').catch(()=>{});if(me!==run)return;tides();fresh();draw();if(!spots.length)return;
-  const list=spots.filter(s=>force||!D[s.id]?.key||Date.now()-D[s.id].at>12e5);if(!list.length){trouble=null;return tell()}
+  const list=spots.filter(s=>force||!D[s.id]?.key||(CSP&&!D[s.id].h[0]?.b)||Date.now()-D[s.id].at>12e5);if(!list.length){trouble=null;return tell()}
   const ll={latitude:list.map(s=>s.lat).join(),longitude:list.map(s=>s.lon).join(),timezone:'auto',forecast_days:7},arr=x=>Array.isArray(x)?x:[x];
   try{
     let first=null;if(CSP){if(!self.MASKS)await lib('masques.js')}else if(!self.COAST)await lib('coast.js');
@@ -337,10 +341,10 @@ async function load(force){
       ix.forEach((i,n)=>ids.forEach((id,k)=>{const H=A[n].hourly,f=ids.length>1?'_'+id:'';out[i][k]={time:H.time,w:H['wind_speed_10m'+f]||[],g:H['wind_gusts_10m'+f],d:H['wind_direction_10m'+f]||[]}}));return out};
     // CS+ : jusqu'à quatre mailles autour de chaque point, demandées en une fois
     const windCs=async(id,P)=>{const A=[],ix=P.map(p=>(p?.c||[]).map(q=>A.push(q)-1)),r=A.length?await wind([id],A):[];return P.map((p,i)=>[p?mix(p.c,ix[i].map(n=>r[n][0])):null])};
-    // points au large d'abord, puis les spots eux-mêmes
-    const both=f=>[...pts.map(f),...CSP?[]:list.map((s,i)=>f(pts[i])&&{lat:s.lat,lon:s.lon})],n=list.length,nil=[null,null,null],pick=i=>[...R.slice(0,CHAIN).map(x=>x?.[i]?.[0]||null),...(R[CHAIN]?.[i]||nil)],soft=p=>p.catch(e=>{first??=e;return null}),wit=MOD.slice(CHAIN).map(x=>x.id);
+    // points au large d'abord, puis les spots eux-mêmes (avec CS+ : seulement pour le détail des modèles)
+    const both=f=>[...pts.map(f),...list.map((s,i)=>{const p=f(pts[i]);return p&&(CSP?p.raw:{lat:s.lat,lon:s.lon})})],n=list.length,nil=[null,null,null],pick=i=>[...R.slice(0,CHAIN).map(x=>x?.[i]?.[0]||null),...(R[CHAIN]?.[i]||nil)],soft=p=>p.catch(e=>{first??=e;return null}),wit=MOD.slice(CHAIN).map(x=>x.id);
     const [w,m,...R]=await Promise.all([api(F,'forecast',{...ll,hourly:'apparent_temperature,precipitation',daily:'sunrise,sunset'}),soft(api('marine-api.open-meteo.com','marine',{...ll,hourly:'wave_height,wave_period,sea_surface_temperature,sea_level_height_msl'})),
-      ...MOD.slice(0,CHAIN).map((M,k)=>soft(CSP?windCs(M.id,pts.map(p=>p[k])).catch(e=>{if(k||e.why!=='code 400')throw e;return windCs('meteofrance_arome_france',pts.map(p=>p[k]))}):wind([M.id],both(p=>p[k])))),soft(wind(wit,both(p=>p[1]||p[2])))]);
+      ...MOD.slice(0,CHAIN).map((M,k)=>soft(CSP?windCs(M.id,both(p=>p[k])).catch(e=>{if(k||e.why!=='code 400')throw e;return windCs('meteofrance_arome_france',both(p=>p[k]))}):wind([M.id],both(p=>p[k])))),soft(wind(wit,both(p=>p[1]||p[2])))]);
     if(R.slice(0,CHAIN).every(x=>!x))throw first||Error('vent');
     if(me!==run)return;const W=arr(w),M=m?arr(m):[],now=Date.now();list.forEach((s,i)=>D[s.id]={...norm(s,W[i],M[i],pick(i),pick(i+n),pts[i]),at:now,key:spotKey(s)});
     tides();trouble=null;fresh();put('cache2',{D:Object.fromEntries(spots.filter(s=>D[s.id]).map(s=>[s.id,D[s.id]])),at})
@@ -411,7 +415,8 @@ function pick(i){
   $('sub').textContent=G.length?`${G[0].j.why}, ${r0(G[0].j.w)} nœuds de ${dir(G[0].j.d)} en moyenne. ${G.length} spot${G.length>1?'s':''} sur ${spots.length} au vert.`:"Aucun de tes spots n'est au vert ce jour-là.";
   document.querySelectorAll('#week [data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===day));}
 const n1=v=>v==null?'–':v.toFixed(1).replace('.',',');
-// Tableau heure par heure d'un spot, sur tous les jours
+const MOON='<svg class="mo" viewBox="0 0 10 10" role="img" aria-label="Nuit"><path d="M3.6.6A4.6 4.6 0 1 0 9.4 6.4 3.9 3.9 0 0 1 3.6.6Z" fill="currentColor"/></svg>';
+// Tableau heure par heure d'un spot, sur tous les jours. Case d'heure : verte si les conditions sont réunies, corail pour l'heure en cours. Nuit : colonne assombrie et lune.
 function hourly(s,ds){
   const f=D[s.id];if(!f)return'';const now=localNow(f).toISOString().slice(0,13),T=f.h.filter(x=>x.tide!=null),multi=models&&f.h.some(x=>x.m.length>1);
   // Marée : même échelle sur toute la semaine, pour que les lignes mini et maxi restent à la même hauteur que leurs étiquettes fixes à gauche
@@ -422,7 +427,7 @@ function hourly(s,ds){
   const lab='<div class="d"></div>'+['Heure','Vent','Rafales','Direct.'].map(x=>`<div>${x}</div>`).join('')+(multi?MOD.map(x=>`<div class="m">${x.n}</div>`).join(''):'')+['Pluie mm','Vagues','Période','Ressenti'].map(x=>`<div>${x}</div>`).join('')+(T.length?`<div>Eau m</div><div class="t">Marée${lim.map(l=>`<b style="top:${l.ty}px">${l.n} ${n1(l.v)}${l.far||' m'}</b>`).join('')}</div>`:'');
   const cell=(v,k='')=>{if(v==null)return`<div class="${k}">–</div>`;const c=sc(v);return`<div class="w ${k} ${c[2]?'inv':''}" style="background:${c[1]}">${r0(v)}</div>`};
   const grid=ds.map(q=>{const j=judge(s,q),h=f.h.filter(x=>x.t.startsWith(q)&&x.w!=null);if(!h.length)return'';const a=f.h.indexOf(h[0]),z0=Math.max(0,a-1),z1=Math.min(f.h.length-1,a+h.length),pts=T.length?Array.from({length:(z1-z0)*2+1},(_,i)=>{const p=z0+i/2,v=tideAt(s,p);return v==null?null:`${(p-a)*36+18},${y(v).toFixed(1)}`}).filter(Boolean):[],W=h.length*36,X=T.length?crossings(s,q):[],E=T.length?extremes(s,q):[],px=t=>t*36+18-+h[0].t.slice(11,13)*36;
-   return`<div class="day ${j?.go?'ok':''}" data-q="${q}"><div class="d"><span>${new Date(q+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}, ${[...new Set(h.map(x=>x.src))].filter(k=>k!=null).map(k=>MOD[k].n).join(' puis ')}</span></div><div class="cols">${h.map(x=>`<div class="col ${x.t.startsWith(now)?'now':''}"><div class="h ${j?.oks.has(x.t)?'y':j?.dark.has(x.t)?'n':''}">${+x.t.slice(11,13)}</div>${cell(x.w)}${cell(x.g)}<div>${arrow(x.d)}</div>${multi?x.m.map(v=>cell(v?.[0],'m')).join(''):''}<div class="${x.rain>=.05?'wet':''}">${x.rain==null?'–':x.rain>=.05?n1(x.rain):'0'}</div><div>${n1(x.wave)}</div><div>${x.per==null?'–':r0(x.per)+' s'}</div><div>${x.air==null?'–':r0(x.air)+'°'}</div>${T.length?`<div>${n1(x.tide)}</div>`:''}</div>`).join('')}</div>${T.length?`<svg class="tide" width="${W}" height="180" role="img" aria-label="${[...E.map(e=>`marée ${e.up?'haute':'basse'} à ${e.at}, ${n1(e.v)} m`),...X.map(c=>`limite de ${n1(c.L)} m franchie à ${c.at}`)].join(' ; ')||'Marée'}">${pts.length>1?`<path d="M${pts[0].split(',')[0]} 180L${pts.join('L')}L${pts.at(-1).split(',')[0]} 180Z" fill="#2b9aa3"/>`:''}${lim.filter(l=>!l.far).map(l=>`<line x1="0" x2="${W}" y1="${l.y}" y2="${l.y}"/>`).join('')}${E.map(e=>{const x=Math.max(27,Math.min(W-27,px(e.h))),Y=y(e.v)+(e.up?-24:19);return`<text class="e ${e.up?'':'in'}" y="${Y.toFixed(1)}"><tspan x="${x.toFixed(1)}">${e.at}</tspan><tspan x="${x.toFixed(1)}" dy="15">${n1(e.v)} m</tspan></text>`}).join('')}${X.map(c=>{
+   return`<div class="day ${j?.go?'ok':''}" data-q="${q}"><div class="d"><span>${new Date(q+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}, ${[...new Set(h.map(x=>x.src))].filter(k=>k!=null).map(k=>MOD[k].n).join(' puis ')}</span></div><div class="cols">${h.map(x=>`<div class="col${x.t.startsWith(now)?' now':''}${j?.dark.has(x.t)?' nt':''}"><div class="h${j?.oks.has(x.t)?' y':''}">${j?.dark.has(x.t)?MOON:''}${+x.t.slice(11,13)}</div>${cell(x.w)}${cell(x.g)}<div>${arrow(x.d)}</div>${multi?MOD.map((_,k)=>cell(CSP?x.b?.[k]:x.m[k]?.[0],'m')).join(''):''}<div class="${x.rain>=.05?'wet':''}">${x.rain==null?'–':x.rain>=.05?n1(x.rain):'0'}</div><div>${n1(x.wave)}</div><div>${x.per==null?'–':r0(x.per)+' s'}</div><div>${x.air==null?'–':r0(x.air)+'°'}</div>${T.length?`<div>${n1(x.tide)}</div>`:''}</div>`).join('')}</div>${T.length?`<svg class="tide" width="${W}" height="180" role="img" aria-label="${[...E.map(e=>`marée ${e.up?'haute':'basse'} à ${e.at}, ${n1(e.v)} m`),...X.map(c=>`limite de ${n1(c.L)} m franchie à ${c.at}`)].join(' ; ')||'Marée'}">${h.map((x,i)=>j?.dark.has(x.t)?`<path class="nt" d="M${i*36} 0h36v180h-36z"/>`:'').join('')}${pts.length>1?`<path d="M${pts[0].split(',')[0]} 180L${pts.join('L')}L${pts.at(-1).split(',')[0]} 180Z" fill="#2b9aa3"/>`:''}${lim.filter(l=>!l.far).map(l=>`<line x1="0" x2="${W}" y1="${l.y}" y2="${l.y}"/>`).join('')}${E.map(e=>{const x=Math.max(27,Math.min(W-27,px(e.h))),Y=y(e.v)+(e.up?-24:19);return`<text class="e ${e.up?'':'in'}" y="${Y.toFixed(1)}"><tspan x="${x.toFixed(1)}">${e.at}</tspan><tspan x="${x.toFixed(1)}" dy="15">${n1(e.v)} m</tspan></text>`}).join('')}${X.map(c=>{
      // heure de passage : hors de l'eau pour une limite haute, dans l'eau pour une limite basse, toujours à l'écart du sommet ou du creux
      const x=px(c.h),Y=y(c.L),P=lim.find(l=>l.v===c.L)?.ty??Y,left=c.up===(c.L>(tl+th)/2),tx=Math.max(26,Math.min(W-26,x+(left?-34:34)));return`<circle cx="${x.toFixed(1)}" cy="${Y.toFixed(1)}" r="5"/><rect x="${(tx-26).toFixed(1)}" y="${(P-9).toFixed(1)}" width="52" height="18" rx="4"/><text x="${tx.toFixed(1)}" y="${(P+4.5).toFixed(1)}">${c.at}</text>`}).join('')}</svg>`:''}</div>`}).join('');
   return`<div class="tbl"><div class="lab">${lab}</div><div class="wide" tabindex="0" role="region" aria-label="${esc(s.name)}, heure par heure"><div class="grid">${grid}</div></div></div>`}
@@ -472,8 +477,8 @@ function detail(id,form){
   const P=port(s);$('eTide').textContent=(P.p?`Même référence que maree.info : hauteur au-dessus du zéro des cartes marines, à ${P.p.n} (${Math.max(1,Math.round(P.km))} km).${P.km>15?' Les heures et les hauteurs peuvent différer un peu à ton spot.':''} `:!self.PORTS?"Le calcul de la marée ne s'est pas chargé. Recharge la page. ":"Pas de marégraphe français à moins de 70 km : estimation d'un modèle, par rapport au niveau moyen de la mer. Ces hauteurs sont donc plus basses que celles des annuaires, et peuvent être négatives. ")+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
   $('eSea').innerHTML=DIR.map((n,i)=>`<option value="${i*22.5}">${n}</option>`).join('');$('eSea').value=Math.round(s.sea/22.5)%16*22.5;
   if(!$('dSpot').open)$('dSpot').showModal();showView(s);showTable();$('dSpot').scrollTop=0;if(form)$('dSpot').scrollTop=$('sForm').offsetTop-70}
-function showTable(){const s=spots.find(x=>x.id===open),ds=dates();$('sTbl').innerHTML=hourly(s,ds);$('modT').textContent=(models?'Masquer':'Voir')+' le détail des modèles';
-  const el=$('sTbl').querySelector(`[data-q="${ds[day]}"]`);if(el)$('sTbl').querySelector('.wide').scrollLeft=el.offsetLeft+Math.max(0,[...el.querySelectorAll('.col')].findIndex(c=>day?!c.querySelector('.n'):c.classList.contains('now'))-1)*36}
+function showTable(){const s=spots.find(x=>x.id===open),ds=dates();$('sTbl').innerHTML=hourly(s,ds);$('modT').textContent=(models?'Masquer':'Voir')+' le détail des modèles';$('modH').hidden=!models||!CSP;
+  const el=$('sTbl').querySelector(`[data-q="${ds[day]}"]`);if(el)$('sTbl').querySelector('.wide').scrollLeft=el.offsetLeft+Math.max(0,[...el.querySelectorAll('.col')].findIndex(c=>day?!c.classList.contains('nt')||c.querySelector('.y'):c.classList.contains('now'))-1)*36}
 // Carte (Leaflet, chargée à la première ouverture)
 // Vent mesuré : stations Météo-France (relevés toutes les 6 min, avec la clé personnelle gardée sur l'appareil) et balises OpenWindMap (sans clé).
 // Un relevé de plus de 30 min n'est jamais présenté comme le vent actuel.
