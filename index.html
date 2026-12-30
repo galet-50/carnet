@@ -54,6 +54,10 @@ body>header p{margin:0;color:#c9e4e4;position:relative;max-width:32em}
 #tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}#tools[hidden]{display:none}#tools [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}#geo,#mfNo{flex-basis:100%;margin:0;font-size:15px;color:var(--soft)}
 .sp{padding:16px 0 18px;border-top:1px solid var(--line)}.sp:first-child{border:0;padding-top:8px}
 .sp header{display:flex;gap:12px;align-items:center;margin-bottom:10px}.sp header div{flex:1}.sp h2{font-size:28px}
+button:disabled{opacity:.45;cursor:default}.sp header{gap:8px}.sp header .ghost{padding:0 12px;font-size:15px}.go{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:8px;background:var(--sea);color:#fff;font-weight:600;text-decoration:none}.go svg{width:26px;height:26px}
+#sPark{display:flex;align-items:center;gap:10px;margin:6px 16px 0}#sPark p{flex:1;margin:0;line-height:1.3}#sPark p b{display:block;font-weight:600}#sPark p small{font-size:14px;color:var(--soft)}#sPark .go{padding:0 14px}#sPark .ghost{padding:0 12px;font-size:15px}
+#dPark{overflow:hidden}#dPark[open]{display:flex;flex-direction:column}#kBox{flex:1;min-height:0;position:relative;display:flex}#kMap{flex:1;background:var(--calm);z-index:0;font:inherit}#kSat{position:absolute;z-index:2;right:10px;top:10px;background:var(--bg);padding:0 14px;box-shadow:0 2px 8px #0a273055;font-weight:600}#kFoot{padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}#kFoot p{margin:0 0 12px}
+.pk{display:grid!important;place-items:center;width:32px!important;height:32px!important;margin:-16px 0 0 -16px!important;background:#1668c4;color:#fff;border:2px solid #fff;border-radius:7px;font:700 20px/1 "Barlow Condensed",sans-serif;box-shadow:0 1px 5px #0008}
 .day.ok>.d{background:var(--ok);color:var(--dark)}
 .col.nt{background:var(--nt)}.tide .nt{fill:var(--nt)}.col .h{flex-direction:column;line-height:1.1}.col .h .mo{width:10px;height:10px;margin-bottom:1px}.col .h.y{background:var(--ok);color:var(--dark);font-weight:600}
 .row [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}.row button:focus-visible{outline:3px solid var(--coral)}
@@ -109,6 +113,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 
 <dialog id="dSpot" aria-labelledby="sName"><div class="bar"><h2 id="sName"></h2><button data-close>Fermer</button></div>
 <p class="ob" id="sOb"></p>
+<div id="sPark"></div>
 <div class="pad coast"><div id="sRose"></div><div id="sInfo"></div></div>
 <div id="sSun" hidden></div><p id="sTide" hidden></p><p class="hint" id="sSrc" style="margin:0 16px 16px"></p><div id="sTbl"></div><div class="pad"><p class="hint" style="margin-bottom:10px">Heure en vert : tes conditions sont réunies. En corail : l'heure actuelle. Colonne sombre avec une lune : la nuit.</p><p class="hint" id="modH" style="margin-bottom:10px" hidden>Lignes Vent et Rafales : avec la méthode CS+. Lignes AROME à UKMO : vent moyen de chaque modèle au spot, sans CS+.</p><button type="button" class="ghost" id="modT" style="width:100%"></button></div>
 <div class="pad"><h3 id="sForm" style="font-size:24px;margin-bottom:12px">Régler ce spot</h3><form id="fSpot">
@@ -131,6 +136,10 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <div id="sheet"><p id="tip"></p>
 <form id="fAdd" hidden><div class="two"><label>Nom du spot<input id="nName" maxlength="60" required></label><label>Mer vers<select id="nSea"></select></label></div><div class="acts"><button class="main">Ajouter ce spot</button><button type="button" class="ghost" id="nNo">Annuler</button></div></form></div></div></dialog>
 
+<dialog id="dPark" aria-labelledby="kT"><div class="bar"><h2 id="kT"></h2><button data-close>Fermer</button></div>
+<div id="kBox"><div id="kMap"></div><button id="kSat" type="button">Plan</button></div>
+<div id="kFoot"><p id="kTip" role="status"></p><div class="acts"><button type="button" class="main" id="kOk">Enregistrer</button><button type="button" class="ghost" id="kMe">Je suis garé ici</button><button type="button" class="ghost" id="kDel">Retirer</button></div></div></dialog>
+
 <dialog id="dSta" aria-labelledby="tName"><div class="bar"><h2 id="tName"></h2><button data-close>Fermer</button></div>
 <div class="pad"><div id="tNow"></div><p id="tSum" style="margin:10px 0 0"></p><div id="tPlot"></div><p class="hint" id="tSay" role="status"></p><div id="tTab" tabindex="0" role="region" aria-label="Liste des relevés"></div></div></dialog>
 
@@ -141,7 +150,7 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:1
 <label>Tes ailes (m²)<input id="pQuiver" placeholder="7, 9, 12"><span class="hint">La taille conseillée est une estimation pour un twin-tip.</span></label>
 <label>Clé Météo-France, pour le vent mesuré<input id="pMf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label><p class="hint" id="pMfSay" role="status"></p>
 <p class="hint">Gratuite sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a> : abonne-toi à « Données d'Observation », puis génère une clé de type « API Key ». Durée maximale : 94672800 secondes, soit trois ans environ. Copie la clé en entier, elle est très longue. Elle reste sur cet appareil : colle-la sur chacun.</p>
-<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 29 décembre, 22 h 32</p></form></div></dialog>
+<p class="hint" id="pErr" role="alert"></p><button class="main">Enregistrer</button><p class="hint" style="margin-top:12px">Version du 30 décembre, 16 h 35</p></form></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -389,7 +398,9 @@ function locate(){ // suit la position tant que l'appli est à l'écran
   watch=navigator.geolocation.watchPosition(p=>{const old=order();pos={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};put('pos',pos);say('');if(order()!==old)draw()},
     e=>{if(e.code!==1)return;const had=pos;pos=null;put('pos',pos);unwatch();if(had)draw();say('Localisation refusée : tes spots restent dans leur ordre d\'ajout. Pour les classer par proximité, autorise la localisation de ce site dans ton navigateur.')},{maximumAge:6e5,timeout:30000})}
 const unwatch=()=>{if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null};
-const card=(s,ds)=>`<section class="sp" data-sp="${esc(s.id)}"><header><div><h2>${esc(s.name)}</h2><p class="ob" data-ob="${esc(s.id)}">${chip(s.id)}</p></div><button class="ghost" data-s="${esc(s.id)}" aria-label="Régler ${esc(s.name)}">Régler</button></header>${D[s.id]?'':`<p class="hint">${trouble?'Prévisions indisponibles pour ce spot.':'Chargement du vent…'}</p>`}<div class="row" ${D[s.id]?'':'hidden'}>${ds.map((q,i)=>{const j=judge(s,q);return j?`<button class="${j.go?'ok':''}" data-d="${i}" aria-label="${esc(s.name)}, ${JOUR[new Date(q+'T12:00').getDay()]} : ${esc(j.why)}, ${j.go?`${r0(j.w)} nœuds de ${dir(j.d)} en moyenne, rafales ${r0(j.g)}, `:''}${mm(j.rain)}">${bars(j)}</button>`:`<button data-d="${i}" aria-label="Pas de prévision">–</button>`}).join('')}</div></section>`;
+// Parking du spot : s.park, gardé avec le spot. Lien officiel Waze, qui lance le guidage vers ce point ; pas de parking, pas de bouton
+const go=(s,txt='')=>s.park?`<a class="go" href="https://waze.com/ul?ll=${s.park.lat}%2C${s.park.lon}&navigate=yes" target="_blank" rel="noopener noreferrer" aria-label="Aller au parking de ${esc(s.name)} avec Waze"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.6 5h10.8c.8 0 1.5.5 1.8 1.2L21 11c.6.4 1 1.100 1 1.900V18a1 1 0 0 1-1 1v1a1 1 0 0 1-1 1h-1.500a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1a1 1 0 0 1-1-1v-5.100c0-.8.4-1.500 1-1.900l1.800-4.800C5.100 5.500 5.800 5 6.600 5ZM7 7l-1.400 3.700h12.800L17 7ZM6.300 13.300a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Zm11.400 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z"/></svg>${txt}</a>`:'';
+const card=(s,ds)=>`<section class="sp" data-sp="${esc(s.id)}"><header><div><h2>${esc(s.name)}</h2><p class="ob" data-ob="${esc(s.id)}">${chip(s.id)}</p></div>${go(s)}<button class="ghost" data-s="${esc(s.id)}" aria-label="Régler ${esc(s.name)}">Régler</button></header>${D[s.id]?'':`<p class="hint">${trouble?'Prévisions indisponibles pour ce spot.':'Chargement du vent…'}</p>`}<div class="row" ${D[s.id]?'':'hidden'}>${ds.map((q,i)=>{const j=judge(s,q);return j?`<button class="${j.go?'ok':''}" data-d="${i}" aria-label="${esc(s.name)}, ${JOUR[new Date(q+'T12:00').getDay()]} : ${esc(j.why)}, ${j.go?`${r0(j.w)} nœuds de ${dir(j.d)} en moyenne, rafales ${r0(j.g)}, `:''}${mm(j.rain)}">${bars(j)}</button>`:`<button data-d="${i}" aria-label="Pas de prévision">–</button>`}).join('')}</div></section>`;
 function draw(){
   $('good').setAttribute('aria-pressed',good);$('tools').hidden=true;
   const ds=dates();day=Math.min(day,Math.max(0,ds.length-1));
@@ -467,7 +478,7 @@ const sunSay=(s,f,ds,q)=>`<p class="hint">Soleil, ${new Date(q+'T12:00').toLocal
 let sunOpen=false;
 function detail(id,form){
   const s=spots.find(x=>x.id===id),f=D[id]||{h:[]};if(!s)return;open=id;const ds=dates(),j=judge(s,ds[day]);
-  $('sName').textContent=s.name;$('sOb').dataset.ob=id;$('sOb').innerHTML=chip(id);$('sRose').innerHTML=j?rose(s,j.d):'';
+  $('sName').textContent=s.name;$('sOb').dataset.ob=id;$('sOb').innerHTML=chip(id);showPark(s);$('sRose').innerHTML=j?rose(s,j.d):'';
   const q=ds[day],T=f.h.filter(x=>x.tide!=null),ext=T.length?extremes(s,q).map(e=>`${e.up?'haute':'basse'} à ${e.at} (${n1(e.v)} m)`):[];
   $('sInfo').innerHTML=j?`<h3 style="font-size:28px">${j.why}</h3><p>${j.go?`En moyenne sur les heures au vert : ${r0(j.w)} nœuds de ${dir(j.d)}, rafales ${r0(j.g)}, ${side(s,j.d)}, ${wing(j.w)}.`:`Vent de ${dir(j.d)}, ${side(s,j.d)}.`}</p><p>${mm(j.rain)[0].toUpperCase()+mm(j.rain).slice(1)} sur la journée.</p><p>${trust(j)}.</p>${ext.length?`<p>Mer ${ext.join(', ')} (${port(s).p?'référence '+port(s).p.n:'estimation, par rapport au niveau moyen de la mer'}).</p>`:''}`:'<p>Prévisions indisponibles pour ce spot pour le moment.</p>';
   const cal=calOf(s),card=a=>['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'][Math.round(a/45)%8];$('sSrc').innerHTML=CSP?`Vent lu en mer, selon la méthode CS+ de Windguru : ${(f.pts||[]).map((p,k)=>p&&`${MOD[k].n} ${p.km<.3?'au spot':`à ${p.km<10?n1(p.km):r0(p.km)} km au ${card(p.dir)}`.replace(/au (est|ouest)$/,"à l'$1")}`).filter(Boolean).join(', ')}.`:cal?`Vent corrigé d'après trois mois de mesures ${cal.com?'sur 30 stations côtières françaises, selon l\'angle entre le vent et la mer':`à la station ${esc(cal.n)}${cal.west?', un peu renforcé par vent d\'ouest':''}`}. Modèles combinés : ${MOD.slice(0,CHAIN).map(x=>x.n).join(', ')}.`:(f.pts?`Vent pris au large : ${f.pts.map((p,k)=>p&&`${MOD[k].n} à ${Math.max(1,Math.round(p.km))} km`).filter(Boolean).join(', ')}.`:'Vent pris au large, loin de l\'influence de la côte.')+(j&&off(s,j.d)>110?' <b>Vent de terre ce jour-là : valeurs prises sur la maille du spot.</b>':'');
@@ -477,6 +488,7 @@ function detail(id,form){
   const P=port(s);$('eTide').textContent=(P.p?`Même référence que maree.info : hauteur au-dessus du zéro des cartes marines, à ${P.p.n} (${Math.max(1,Math.round(P.km))} km).${P.km>15?' Les heures et les hauteurs peuvent différer un peu à ton spot.':''} `:!self.PORTS?"Le calcul de la marée ne s'est pas chargé. Recharge la page. ":"Pas de marégraphe français à moins de 70 km : estimation d'un modèle, par rapport au niveau moyen de la mer. Ces hauteurs sont donc plus basses que celles des annuaires, et peuvent être négatives. ")+(td.length?`Ce jour-là : de ${n1(Math.min(...td))} à ${n1(Math.max(...td))} m.`:"Pas de donnée de marée ici ce jour-là.");
   $('eSea').innerHTML=DIR.map((n,i)=>`<option value="${i*22.5}">${n}</option>`).join('');$('eSea').value=Math.round(s.sea/22.5)%16*22.5;
   if(!$('dSpot').open)$('dSpot').showModal();showView(s);showTable();$('dSpot').scrollTop=0;if(form)$('dSpot').scrollTop=$('sForm').offsetTop-70}
+function showPark(s){const m=s.park&&km(s.lat,s.lon,s.park.lat,s.park.lon)*1000;$('sPark').innerHTML=s.park?`<p><b>Parking</b><small>à ${m<950?Math.max(10,Math.round(m/10)*10)+' m':n1(m/1000)+' km'} du spot</small></p><button type="button" class="ghost" data-k>Modifier</button>${go(s,'Y aller')}`:'<button type="button" class="ghost" data-k>+ Ajouter le parking</button>'}
 function showTable(){const s=spots.find(x=>x.id===open),ds=dates();$('sTbl').innerHTML=hourly(s,ds);$('modT').textContent=(models?'Masquer':'Voir')+' le détail des modèles';$('modH').hidden=!models||!CSP;
   const el=$('sTbl').querySelector(`[data-q="${ds[day]}"]`);if(el)$('sTbl').querySelector('.wide').scrollLeft=el.offsetLeft+Math.max(0,[...el.querySelectorAll('.col')].findIndex(c=>day?!c.classList.contains('nt')||c.querySelector('.y'):c.classList.contains('now'))-1)*36}
 // Carte (Leaflet, chargée à la première ouverture)
@@ -586,11 +598,12 @@ const LIDAR=[['LITTO3D_LR_2009_PYR_3857_WMTS',2.9,42.42,4.53,43.76],['L3D_MAR_LR
 ['LITTO3D_GUAD_2016_PYR_3857_WMTS',-61.83,15.79,-60.98,16.53],['LITTO3D_MART_2016_PYR_3857_WMTS',-61.23,14.37,-60.75,14.9],['LITTO3D_STBARTHELEMY_2019_PYR_3857_WMTS',-62.97,17.84,-62.76,17.99],['LITTO3D_STMARTIN_2019_PYR_3857_WMTS',-63.19,17.97,-62.9,18.18],['LITTO3D_REUNION_2016_PYR_3857_WMTS',55.2,-21.4,55.84,-20.85],['LITTO3D_MAYOT_2012_PYR_3857_WMTS',44.92,-13.08,45.31,-12.51],['LITTO3D_SPM_2023_PYR_PNG_3857_WMTS',-56.54,46.72,-56.1,47.16]];
 const shomTiles=l=>L.tileLayer(`https://services.data.shom.fr/INSPIRE/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${l}&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=3857&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:18,maxNativeZoom:l.includes('REUNION')?16:17,attribution:'© <a href="https://diffusion.shom.fr/">Shom</a> Litto3D'});
 const coarse=()=>L.tileLayer('https://tiles.emodnet-bathymetry.eu/latest/mean_multicolour/web_mercator/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:12,attribution:'© <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a>'});
+const pkMark=(p,o={})=>L.marker([p.lat,p.lon],{interactive:false,keyboard:false,...o,icon:L.divIcon({className:'pk',html:'P'})});
 // Vues de la fiche (satellite et carte marine) : déplacement au doigt, zoom par boutons ou pincement. Elles prennent moins du tiers de l'écran : la fiche défile en touchant au-dessus ou au-dessous
 const views={},cam=m=>({c:m.getCenter(),z:m.getZoom()});
 // at : cadrage à reprendre d'une autre vue ; sinon le spot au centre, décalé de quelques pixels vers la mer. home retient ce cadrage de départ.
 function base(id,s,zoom,at,shift=0){const m=views[id]??=(()=>{const v=L.map(id,{scrollWheelZoom:false,minZoom:9,maxZoom:18});v.attributionControl.setPrefix('');return v})();
-  m.eachLayer(l=>m.removeLayer(l));m.invalidateSize();if(at)m.setView(at.c,at.z,{animate:false});else{const a=s.sea*Math.PI/180;m.setView([s.lat,s.lon],zoom,{animate:false});if(shift)m.panBy([shift*Math.sin(a),-shift*Math.cos(a)],{animate:false})}m.home=at?null:cam(m);L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',weight:3,fillColor:'#ff5a45',fillOpacity:1,interactive:false}).addTo(m);return m}
+  m.eachLayer(l=>m.removeLayer(l));m.invalidateSize();if(at)m.setView(at.c,at.z,{animate:false});else{const a=s.sea*Math.PI/180;m.setView([s.lat,s.lon],zoom,{animate:false});if(shift)m.panBy([shift*Math.sin(a),-shift*Math.cos(a)],{animate:false})}m.home=at?null:cam(m);L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',weight:3,fillColor:'#ff5a45',fillOpacity:1,interactive:false}).addTo(m);if(s.park)pkMark(s.park).addTo(m);return m}
 // Ajoute des couches ; rend vrai si au moins une image est arrivée
 const lay=(m,ls)=>Promise.all(ls.map(l=>new Promise(ok=>{let n=0;l.on('tileload',()=>n++).on('load',()=>ok(n>0)).on('remove',()=>ok(null)).addTo(m)}))).then(r=>r.includes(null)?null:r.includes(true));
 // at : cadrage gardé quand on bascule d'une carte à l'autre ; swap : seule la carte du fond change
@@ -610,6 +623,21 @@ async function showView(s,at,swap){
   v=base('seabed',s,12,at);
   const ok=await lay(v,[coarse()]);if(ok===null||open!==s.id)return;
   if(ok)$('seaKey').textContent="Carte européenne EMODnet, avec un point tous les 115 m environ : elle montre le large, pas le détail près de la plage. Rouge : peu profond ; jaune : plus profond. Ne sert pas à la navigation.";else miss('seabed','Pas de carte du fond marin ici pour le moment : elle demande une connexion et couvre surtout les mers d\'Europe.')}
+// Carte pour placer le parking : toucher la carte, ou prendre sa position. Rien n'est gardé avant « Enregistrer ».
+let kMap=null,kTiles,kSpot=null,kPos=null,kMk=null,kDot=null;
+const kSet=(p,say)=>{kPos=p&&{lat:+p.lat.toFixed(6),lon:+p.lon.toFixed(6)};kMk?.remove();kMk=null;if(kPos){kMk=pkMark(kPos,{interactive:true,draggable:true}).on('dragend',e=>{const q=e.target.getLatLng();kSet({lat:q.lat,lon:q.lng})}).addTo(kMap)}$('kOk').disabled=!kPos;$('kTip').textContent=say||(kPos?'Touche la carte ou glisse le P pour ajuster, puis enregistre.':"Touche la carte à l'endroit où on se gare.")};
+async function openPark(s){kSpot=s.id;$('kT').textContent='Parking de '+s.name;$('kDel').hidden=!s.park;$('kOk').disabled=true;$('kTip').textContent='Chargement de la carte…';$('dPark').showModal();
+  try{await Promise.all([lib('lib/leaflet.css'),lib('lib/leaflet.js')])}catch{$('kTip').textContent='La carte ne se charge pas. Vérifie ta connexion puis rouvre-la.';return}
+  if(kSpot!==s.id||!$('dPark').open)return;
+  if(!kMap){kMap=L.map('kMap',{minZoom:3,maxZoom:18});kMap.attributionControl.setPrefix('');kTiles={sat:L.layerGroup([world(),satTiles()]),plan:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})};kTiles.sat.addTo(kMap);kMap.on('click',e=>{const q=L.latLng(e.latlng).wrap();kSet({lat:q.lat,lon:q.lng})})}
+  kMap.invalidateSize();kDot?.remove();kDot=L.circleMarker([s.lat,s.lon],{radius:9,color:'#fff',weight:3,fillColor:'#ff5a45',fillOpacity:1,interactive:false}).addTo(kMap);
+  if(s.park)kMap.fitBounds([[s.lat,s.lon],[s.park.lat,s.park.lon]],{padding:[60,60],maxZoom:17,animate:false});else kMap.setView([s.lat,s.lon],16,{animate:false});kSet(s.park||null)}
+function savePark(p){const s=spots.find(x=>x.id===kSpot);if(!s)return;if(p)s.park=p;else delete s.park;put('spots',spots);$('dPark').close();draw();if(open===s.id&&$('dSpot').open){showPark(s);showView(s)}}
+$('kSat').onclick=()=>{if(!kMap)return;const on=kMap.hasLayer(kTiles.sat);kMap.removeLayer(on?kTiles.sat:kTiles.plan);(on?kTiles.plan:kTiles.sat).addTo(kMap);$('kSat').textContent=on?'Satellite':'Plan'};
+$('kOk').onclick=()=>{if(kPos)savePark(kPos)};
+let kSure=0;$('kDel').onclick=()=>{if(Date.now()-kSure>4000){kSure=Date.now();$('kDel').textContent='Toucher encore pour retirer';setTimeout(()=>$('kDel').textContent='Retirer',4000);return}kSure=0;$('kDel').textContent='Retirer';savePark(null)};
+$('kMe').onclick=()=>{const id=kSpot;if(!kMap)return;if(!navigator.geolocation){$('kTip').textContent="Ce navigateur ne donne pas ta position. Touche la carte à la place.";return}$('kTip').textContent='Recherche de ta position…';
+  navigator.geolocation.getCurrentPosition(p=>{if(id!==kSpot||!$('dPark').open)return;kSet({lat:p.coords.latitude,lon:p.coords.longitude},`Position trouvée, à ${Math.round(p.coords.accuracy)} m près. Ajuste si besoin, puis enregistre.`);kMap.setView([kPos.lat,kPos.lon],17,{animate:false})},()=>{if(id===kSpot)$('kTip').textContent="Ta position n'est pas disponible. Autorise-la, ou touche la carte."},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
 let adding=false,map=null,pins,pin=null,tiles;
 const libs={},lib=u=>libs[u]??=new Promise((ok,no)=>{const e=document.createElement(u.endsWith('css')?'link':'script');e.onload=ok;e.onerror=x=>{delete libs[u];e.remove();no(x)};if(u.endsWith('css')){e.rel='stylesheet';e.href=u}else e.src=u;document.head.append(e)});
 const inside=(r,x,y)=>{let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>y)!==(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])c=!c;return c};
@@ -647,6 +675,7 @@ $('scale').innerHTML=SC.map((s,i)=>`<span style="background:${s[1]}${s[2]?';colo
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)pick(+b.dataset.d)};
 $('sOb').onclick=e=>{const b=e.target.closest('[data-st]');if(b)station(b.dataset.st)};
+$('sPark').onclick=e=>{const s=spots.find(x=>x.id===open);if(s&&e.target.closest('[data-k]'))openPark(s)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)return station(b.dataset.st);if(b.dataset.s)return detail(b.dataset.s,true);pick(+b.dataset.d);detail(b.closest('[data-sp]').dataset.sp)};
 $('good').onclick=()=>{good=!good;put('good',good);draw()};
 $('seg').onclick=$('swap').onclick=e=>{const b=e.target.closest('[data-m]'),s=spots.find(x=>x.id===open),d=$('duo').dataset;if(!b||!s||b.getAttribute('aria-pressed')==='true')return;
